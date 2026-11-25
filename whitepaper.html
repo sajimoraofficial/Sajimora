@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sajimora™ — Technical Whitepaper & Defensive Prior Art</title>
+  <meta name="description" content="Technical Whitepaper: Deterministic Cross-Language Contract Verification and Evidence-Grounded Static Analysis for Autonomous AI Coding Agents.">
+
+  <!-- Tailwind CSS CDN (Zero Node dependency) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#06080E',
+            card: '#0D111C',
+            cardHover: '#131929',
+            borderSubtle: 'rgba(255, 255, 255, 0.08)',
+            borderHighlight: 'rgba(99, 102, 241, 0.4)',
+            accent: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .bg-grid {
+      background-size: 28px 28px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1F293D;
+      border-radius: 3px;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <!-- OpenGraph / Social Media Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta property="og:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta property="og:image" content="https://sajimora.com/whitepaper.html/sajimora_hero_lockup.png">
+  <meta property="og:url" content="https://sajimora.com/whitepaper.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta name="twitter:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta name="twitter:image" content="https://sajimora.com/whitepaper.html/sajimora_hero_lockup.png">
+</head>
+<body class="bg-canvas text-slate-300 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
+
+  <!-- Ambient Grid Background -->
+  <div class="fixed inset-0 bg-grid opacity-35 pointer-events-none -z-10"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(99,102,241,0.2),transparent)] pointer-events-none -z-10"></div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-white/[0.06] sticky top-0 z-50 backdrop-blur-xl bg-canvas/80">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-6">
+        <a href="index.html" class="flex items-center space-x-3 group">
+          <img src="sajimora_icon.png" alt="Sajimora Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
+          <div class="flex items-center space-x-2">
+            <span class="font-extrabold text-xl tracking-tight text-white">Sajimora&trade;</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider bg-white/[0.06] border border-white/[0.08] text-slate-400 px-2 py-0.5 rounded-full">Architecture</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-400">
+          <a href="index.html" class="hover:text-white transition">Overview</a>
+          <a href="benchmark.html" class="hover:text-white transition flex items-center space-x-1.5">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-bold">Live</span>
+            <span>15-Task Live Benchmark</span>
+          </a>
+          <a href="whitepaper.html" class="text-white font-semibold flex items-center space-x-1.5 border-b-2 border-indigo-500 pb-1">
+            <span>Whitepaper</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <a href="Sajimora_Technical_Whitepaper.pdf" download class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Download PDF</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Whitepaper Hero Header -->
+    <div class="border-b border-white/[0.08] pb-10 mb-12">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 mb-6">
+        <span>Defensive Technical Disclosure • Version 1.1</span>
+      </div>
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+        Sajimora&trade;: Deterministic Cross-Language Contract Verification and Evidence-Grounded Static Analysis
+      </h1>
+      <p class="text-lg text-slate-400 max-w-3xl leading-relaxed mb-6">
+        An Incremental Platform for Polyglot Distributed Systems and Autonomous AI Coding Agents.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-xs font-mono text-slate-400">
+        <div><strong>Author:</strong> The Sajimora&trade; Architecture & Research Group</div>
+        <div><strong>Domain:</strong> <a href="https://sajimora.com" class="text-indigo-400 hover:underline">sajimora.com</a></div>
+        <div><strong>Correspondence:</strong> <a href="mailto:admin@sajimora.com" class="text-indigo-400 hover:underline">admin@sajimora.com</a></div>
+        <div><strong>Document revision date:</strong> 1 November 2026</div><div><strong>First public release:</strong> 1 November 2026</div>
+        <div><strong>SHA-256 Digest:</strong> <code class="text-indigo-300 bg-white/[0.06] px-1.5 py-0.5 rounded">9c6a57e9446bf203712dd6f0f2e1c3ce0fb636a4316d6d5de6f387da00f01656</code></div>
+      </div>
+    </div>
+
+    <!-- Legal Notice & Reservation of Rights Box -->
+    <div class="bg-amber-950/20 border border-amber-500/40 rounded-2xl p-6 mb-8 text-xs text-amber-200/90 leading-relaxed">
+      <h3 class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2 flex items-center space-x-1.5">
+        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z" clip-rule="evenodd"/></svg>
+        <span>Legal Notice & Intellectual Property Declaration</span>
+      </h3>
+      <p class="mb-2">
+        <strong>1. Defensive Technical Disclosure (Patents):</strong> This document publicly discloses selected technical methods, architectural concepts, and implementation approaches developed in connection with the Sajimora&trade; project. It is intended to make the subject matter expressly described herein publicly available for consideration as prior art under applicable patent laws, including 35 U.S.C. § 102 and EPC Article 54. Whether it affects a particular patent claim depends on the jurisdiction, actual public release date, accessibility, and sufficiency of the disclosure. This notice does not guarantee that any patent application or claim will be rejected.
+      </p>
+      <p>
+        <strong>2. Reservation of Rights (Copyright, Software &amp; Trademarks):</strong> Copyright in this document's original text and diagrams remains with its respective copyright owner, except where separately licensed. This publication does not itself grant a licence to Sajimora software or source code; software is governed by its separate applicable licence. Rights in the Sajimora&trade; name, logos, and branding are addressed separately under applicable trademark laws. Use of the name here does not itself establish trademark registration.
+      </p>
+    </div>
+
+    <!-- Abstract Box -->
+    <div class="bg-card border border-indigo-500/30 rounded-2xl p-8 mb-12 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-indigo-500 to-violet-500"></div>
+      <h3 class="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold mb-3">Abstract</h3>
+      <p class="text-slate-300 leading-relaxed text-sm">
+        Modern software engineering is increasingly performed by autonomous AI coding agents and automated refactoring systems. However, autonomous agents face an architectural crisis when refactoring distributed enterprise systems: <strong>silent contract drift across polyglot boundaries</strong>. When backend APIs (Java Spring Boot, Micronaut, Go) evolve, lexical text search (<code>grep</code>, <code>ripgrep</code>) and probabilistic embedding retrieval (RAG) suffer from catastrophic semantic blindness—failing to resolve class inheritance, Jackson serialization aliases (<code>@JsonProperty</code>), and dynamic request envelopes, while flooding LLM context windows with tens of thousands of irrelevant tokens.
+      </p>
+      <p class="text-slate-300 leading-relaxed text-sm mt-3">
+        This whitepaper establishes the formal architecture of <strong>Sajimora&trade;</strong>: (1) a cross-language Concrete Syntax Tree (CST) query engine achieving <strong>98.66% context token reduction</strong> over lexical grep on enterprise codebases; (2) an evidence-grounded AI architecture where an embedded single-pass encoder proposes candidate evidence while a 100% deterministic Rust mathematical gate (<code>VerdictAuthority</code>) certifies soundness fail-closed. This document publicly discloses selected technical methods, architectural concepts, and implementation approaches developed in connection with the Sajimora&trade; project for consideration as potential prior art.
+      </p>
+    </div>
+
+    <!-- Article Content -->
+    <article class="space-y-12 text-slate-300 leading-relaxed">
+
+      <!-- Section 1 -->
+      <section class="border-b border-white/[0.06] pb-10">
+        <h2 class="text-2xl font-bold text-white mb-4">1. Introduction: The Failure Modes of Lexical Search</h2>
+        <p class="mb-4">
+          When an AI coding agent refactors an enterprise backend API, it must answer: <em>“If I rename or delete this backend endpoint or field, what client call sites break?”</em> In current practice, agents invoke lexical search tools (<code>grep</code>, <code>ripgrep</code>). Across an empirical benchmark of 20 production REST APIs in the ThingsBoard enterprise repository (a multi-million line Java backend + Angular frontend), lexical search demonstrated severe architectural failure modes:
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-4 my-6">
+          <div class="bg-card border border-white/[0.06] rounded-xl p-5">
+            <h4 class="text-sm font-bold text-rose-400 mb-2">1. Blindness to Inheritance</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Controllers inherit endpoints from generic CRUD bases (e.g. <code>DeviceController extends BaseCrudController&lt;Device, UUID&gt;</code>). Grep searching <code>DeviceController.java</code> returns 0 matches, falsely certifying that an endpoint is dead.
+            </p>
+          </div>
+          <div class="bg-card border border-white/[0.06] rounded-xl p-5">
+            <h4 class="text-sm font-bold text-rose-400 mb-2">2. Wire-Envelope Obfuscation</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Frameworks wrap DTOs in reactive envelopes: <code>ResponseEntity&lt;Mono&lt;Page&lt;TbResourceInfo&gt;&gt;&gt;</code>. Grep cannot unwrap transparent containers, misinterpreting envelopes as structural data.
+            </p>
+          </div>
+          <div class="bg-card border border-white/[0.06] rounded-xl p-5">
+            <h4 class="text-sm font-bold text-rose-400 mb-2">3. The Common Symbol Catastrophe</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Modifying common words like <code>.name</code> floods the context window with 46,025 tokens (1,097 matched lines), triggering "Lost in the Middle" attention degradation and hallucinated repair loops.
+            </p>
+          </div>
+          <div class="bg-card border border-white/[0.06] rounded-xl p-5">
+            <h4 class="text-sm font-bold text-rose-400 mb-2">4. Serialization Alias Invisibility</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Renaming a field while preserving <code>@JsonProperty("alias")</code> triggers false breaking changes, while deleting <code>@JsonProperty</code> goes completely undetected by text search.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="border-b border-white/[0.06] pb-10">
+        <h2 class="text-2xl font-bold text-white mb-4">2. Closed-Loop Obligation Conservation</h2>
+        <p class="mb-4">
+          Sajimora&trade; models distributed cross-language verification as a closed-loop obligation conservation problem over an algebraic lattice. Let a path expression \(P\) be a sequence of segment atoms \(S_1 / S_2 / \dots / S_k\). The set of segment atoms forms a partial order \((\mathcal{S}, \sqsubseteq)\) ordered by matching specificity:
+        </p>
+        <div class="bg-canvas border border-white/[0.08] p-4 rounded-xl font-mono text-xs text-indigo-300 text-center my-4">
+          Literal(s) &sqsub; Param(p, &tau;) &sqsub; Wildcard(*) &sqsub; RecursiveWildcard(**)
+        </div>
+        <p class="text-sm text-slate-400">
+          Let \(\mathcal{O}_{\text{net}}\) be the net unresolved contract obligations in a codebase. A build passes compilation if and only if \(\mathcal{O}_{\text{net}} = 0\). Any link where verification is inconclusive forces an immediate <strong>fail-closed build halt</strong> unless an immutable cryptographic exception hash exists in <code>.sajimora/exceptions.sig</code>.
+        </p>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="border-b border-white/[0.06] pb-10">
+        <h2 class="text-2xl font-bold text-white mb-4">3. Evidence-Grounded AI Architecture</h2>
+        <p class="mb-4">
+          A foundational architectural invariant is that <strong>AI is authorized to discover and propose candidate evidence; only deterministic Rust mathematics is authorized to certify verdicts.</strong>
+        </p>
+
+        <div class="bg-card border border-white/[0.08] rounded-xl p-6 font-mono text-xs space-y-3">
+          <div class="text-indigo-400 font-bold">STAGE 1: Single-Pass Slot-Tagging Encoder (sajimora-ai)</div>
+          <div class="text-slate-400 pl-4 border-l border-indigo-500/30">
+            • Lightweight 25M–40M ModernBERT / Candle Rust runtime (&lt; 50MB RAM)<br>
+            • Single parallel forward pass: 3ms–5ms on standard consumer CPU<br>
+            • Extracts candidate path and parameter provenance without sequential generation
+          </div>
+          <div class="text-indigo-400 font-bold">STAGE 2: Salsa Symbol-Table Grounding Engine</div>
+          <div class="text-slate-400 pl-4 border-l border-indigo-500/30">
+            • Binds extracted slots against active in-memory compiler symbol tables<br>
+            • Validates configuration provenance and dependency call graphs
+          </div>
+          <div class="text-emerald-400 font-bold">STAGE 3: Deterministic VerdictAuthority (Pure Rust Math)</div>
+          <div class="text-slate-400 pl-4 border-l border-emerald-500/30">
+            • 100% Deterministic, Fail-Closed Verification Gate (Zero LLM in the decision loop)<br>
+            • Certifies: COMPATIBLE | BREAKING | UNKNOWN (Admissible Evidence Only)
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="border-b border-white/[0.06] pb-10">
+        <h2 class="text-2xl font-bold text-white mb-4">4. Empirical Verification &amp; Live Agent Benchmarks (ThingsBoard)</h2>
+        <h3 class="text-lg font-bold text-indigo-300 mb-2 font-mono">4.1 Micro-Benchmark: 20 Selected DTO/Field Cases (measure_exact_tokens.rs)</h3>
+        <p class="mb-4 text-sm text-slate-400">
+          Empirical measurements conducted on 20 selected DTO and field refactoring cases from the ThingsBoard repository via native Rust instrumentation (<code>measure_exact_tokens.rs</code>):
+        </p>
+
+        <div class="p-3 mb-6 bg-indigo-950/30 border border-indigo-500/20 rounded-lg text-xs font-mono text-slate-300">
+          <strong>Evaluation Scope:</strong> Section 4.1 measures isolated, single-point wire contract retrieval for specific target DTOs (averaging 298 tokens vs 22,289 tokens per candidate file dump, representing an isolated -98.66% point reduction). For end-to-end autonomous agent performance across multi-turn tasks that include complex runtime investigations and non-API lookups, see the full 15-task evaluation in Section 4.2 (-70.7% aggregate reduction).
+        </div>
+
+        <!-- Benchmark Table -->
+        <div class="overflow-x-auto custom-scroll border border-white/[0.08] rounded-xl bg-card">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-slate-900 border-b border-white/[0.08] text-slate-400">
+              <tr>
+                <th class="p-3">#</th>
+                <th class="p-3">Target DTO & Refactored Field</th>
+                <th class="p-3">Grep Ingestion</th>
+                <th class="p-3">Grep Lines</th>
+                <th class="p-3 text-indigo-400">Sajimora Tokens</th>
+                <th class="p-3">Call Sites</th>
+                <th class="p-3 text-emerald-400">Token Reduction</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.04]">
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">1</td><td class="p-3 text-white font-semibold">RuleChain.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">464 tokens</td><td class="p-3">8 sites</td><td class="p-3 text-emerald-400 font-bold">-98.99%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">2</td><td class="p-3 text-white font-semibold">TbResourceInfo.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">353 tokens</td><td class="p-3">5 sites</td><td class="p-3 text-emerald-400 font-bold">-96.77%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">3</td><td class="p-3 text-white font-semibold">AgentApplication.agentId</td><td class="p-3 text-rose-400">1,218 tokens</td><td class="p-3">34</td><td class="p-3 text-indigo-300 font-bold">372 tokens</td><td class="p-3">5 sites</td><td class="p-3 text-emerald-400 font-bold">-69.45%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">4</td><td class="p-3 text-white font-semibold">JwtPair.token</td><td class="p-3 text-rose-400">3,114 tokens</td><td class="p-3">66</td><td class="p-3 text-indigo-300 font-bold">192 tokens</td><td class="p-3">0 sites</td><td class="p-3 text-emerald-400 font-bold">-93.83%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">5</td><td class="p-3 text-white font-semibold">Alarm.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">259 tokens</td><td class="p-3">2 sites</td><td class="p-3 text-emerald-400 font-bold">-97.63%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">6</td><td class="p-3 text-white font-semibold">Device.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">291 tokens</td><td class="p-3">3 sites</td><td class="p-3 text-emerald-400 font-bold">-97.33%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">7</td><td class="p-3 text-white font-semibold">OtaPackageInfo.deviceProfileId</td><td class="p-3 text-rose-400">2,035 tokens</td><td class="p-3">53</td><td class="p-3 text-indigo-300 font-bold">251 tokens</td><td class="p-3">1 site</td><td class="p-3 text-emerald-400 font-bold">-87.66%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">8</td><td class="p-3 text-white font-semibold">AgentAppProfile.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">338 tokens</td><td class="p-3">4 sites</td><td class="p-3 text-emerald-400 font-bold">-99.26%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">9</td><td class="p-3 text-white font-semibold">Edge.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">366 tokens</td><td class="p-3">5 sites</td><td class="p-3 text-emerald-400 font-bold">-96.65%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">10</td><td class="p-3 text-white font-semibold">Integration.configuration</td><td class="p-3 text-rose-400">24,550 tokens</td><td class="p-3">523</td><td class="p-3 text-indigo-300 font-bold">312 tokens</td><td class="p-3">3 sites</td><td class="p-3 text-emerald-400 font-bold">-98.72%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">11</td><td class="p-3 text-white font-semibold">Job.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">322 tokens</td><td class="p-3">3 sites</td><td class="p-3 text-emerald-400 font-bold">-97.05%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">12</td><td class="p-3 text-white font-semibold">Queue.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">187 tokens</td><td class="p-3">0 sites</td><td class="p-3 text-emerald-400 font-bold">-99.59%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">13</td><td class="p-3 text-white font-semibold">WhiteLabelingParams.logoImageUrl</td><td class="p-3 text-amber-400">268 tokens</td><td class="p-3">9</td><td class="p-3 text-indigo-300 font-bold">396 tokens</td><td class="p-3">5 sites</td><td class="p-3 text-amber-400 font-bold">Grep missed 5 sites!</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">14</td><td class="p-3 text-white font-semibold">DeviceProfile.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">302 tokens</td><td class="p-3">3 sites</td><td class="p-3 text-emerald-400 font-bold">-99.34%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">15</td><td class="p-3 text-white font-semibold">EntityInfo.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">189 tokens</td><td class="p-3">0 sites</td><td class="p-3 text-emerald-400 font-bold">-99.58%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">16</td><td class="p-3 text-white font-semibold">EntityView.entityId</td><td class="p-3 text-rose-400">13,989 tokens</td><td class="p-3">378</td><td class="p-3 text-indigo-300 font-bold">266 tokens</td><td class="p-3">2 sites</td><td class="p-3 text-emerald-400 font-bold">-98.09%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">17</td><td class="p-3 text-white font-semibold">HomeDashboardInfo.dashboardId</td><td class="p-3 text-rose-400">2,382 tokens</td><td class="p-3">62</td><td class="p-3 text-indigo-300 font-bold">281 tokens</td><td class="p-3">2 sites</td><td class="p-3 text-emerald-400 font-bold">-88.20%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">18</td><td class="p-3 text-white font-semibold">TenantProfile.name</td><td class="p-3 text-rose-400">46,025 tokens</td><td class="p-3">1,097</td><td class="p-3 text-indigo-300 font-bold">302 tokens</td><td class="p-3">3 sites</td><td class="p-3 text-emerald-400 font-bold">-99.34%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">19</td><td class="p-3 text-white font-semibold">AiModel.version</td><td class="p-3 text-rose-400">12,436 tokens</td><td class="p-3">321</td><td class="p-3 text-indigo-300 font-bold">260 tokens</td><td class="p-3">2 sites</td><td class="p-3 text-emerald-400 font-bold">-97.90%</td></tr>
+              <tr class="hover:bg-white/[0.02]"><td class="p-3">20</td><td class="p-3 text-white font-semibold">Asset.customerId</td><td class="p-3 text-rose-400">10,933 tokens</td><td class="p-3">287</td><td class="p-3 text-indigo-300 font-bold">259 tokens</td><td class="p-3">2 sites</td><td class="p-3 text-emerald-400 font-bold">-97.63%</td></tr>
+            </tbody>
+            <tfoot class="bg-indigo-950/40 border-t border-indigo-500/30 text-white font-bold">
+              <tr>
+                <td class="p-3">TOTAL</td>
+                <td class="p-3">20 Selected DTO/Field Cases</td>
+                <td class="p-3 text-rose-400">445,785 tokens</td>
+                <td class="p-3">8,477</td>
+                <td class="p-3 text-indigo-300">5,963 tokens</td>
+                <td class="p-3">58 sites</td>
+                <td class="p-3 text-emerald-400">-98.66% OVERALL</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Section 4.2: Live Autonomous Agent Benchmark -->
+        <div class="mt-12 pt-8 border-t border-white/[0.08]">
+          <h3 class="text-lg font-bold text-emerald-400 mb-2 font-mono">4.2 Live Autonomous Agent Evaluation: 15 Real-World Tasks (Gemini 2.5 Flash)</h3>
+          <p class="mb-4 text-sm text-slate-400 leading-relaxed">
+            To evaluate end-to-end impact on autonomous coding agents, Sajimora was evaluated against standard lexical tooling (<code>ripgrep 15.0.0</code> + <code>read_file</code> + <code>find_files</code>) using Google Vertex AI <code>gemini-2.5-flash</code> (temperature 0.0, unlimited turns) across 15 real developer tasks on ThingsBoard at pinned revision <code>0439df09</code>. Both arms were subjected to identical natural-language prompts without tool hints.
+          </p>
+
+          <!-- Headline Summary Table -->
+          <div class="overflow-x-auto custom-scroll border border-white/[0.08] rounded-xl bg-card mb-6">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-slate-900 border-b border-white/[0.08] text-slate-400">
+                <tr>
+                  <th class="p-3">Evaluation Metric</th>
+                  <th class="p-3 text-rose-300">AI + Ripgrep</th>
+                  <th class="p-3 text-emerald-300">AI + Sajimora MCP</th>
+                  <th class="p-3 text-right text-indigo-400">Advantage / Delta</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.04] text-slate-300">
+                <tr class="hover:bg-white/[0.02]">
+                  <td class="p-3 font-semibold text-white">Full Prompt + Completion Tokens</td>
+                  <td class="p-3 text-rose-400">691,337 tokens</td>
+                  <td class="p-3 text-emerald-400 font-bold">202,477 tokens</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">-70.7% (488,860 saved)</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02]">
+                  <td class="p-3 font-semibold text-white">Total Query Latency</td>
+                  <td class="p-3 text-rose-400">341.42s</td>
+                  <td class="p-3 text-emerald-400 font-bold">156.51s</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">2.2x Faster (-54.2%)</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02]">
+                  <td class="p-3 font-semibold text-white">Agent Tool Turns</td>
+                  <td class="p-3 text-slate-400">111 turns</td>
+                  <td class="p-3 text-emerald-400 font-bold">53 turns</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">-52.3% Fewer Turns</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02]">
+                  <td class="p-3 font-semibold text-white">Ground-Truth Recall</td>
+                  <td class="p-3 text-slate-400">88.5%</td>
+                  <td class="p-3 text-emerald-400 font-bold">90.0%</td>
+                  <td class="p-3 text-right text-purple-300 font-bold">+1.5 pp Advantage</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02]">
+                  <td class="p-3 font-semibold text-white">Single-Lookup Route Tracing (7 tasks)</td>
+                  <td class="p-3 text-rose-400">484,717 tokens (170.5s)</td>
+                  <td class="p-3 text-emerald-400 font-bold">12,860 tokens (22.4s)</td>
+                  <td class="p-3 text-right text-emerald-400 font-bold">-97.3% Tokens / 7.6x Speedup</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 rounded-xl bg-canvas border border-white/[0.06] text-xs font-mono text-slate-300 space-y-2">
+            <div class="font-bold text-white flex items-center justify-between">
+              <span>Key Diagnostic Takeaways:</span>
+              <a href="benchmark.html#live-benchmark" class="text-indigo-400 hover:underline">View interactive 15-task table →</a>
+            </div>
+            <p>
+              • <strong>Direct Route Tracing:</strong> On <code>tb_asset_save</code>, Gemini reduced token consumption from 279,662 tokens down to 1,643 tokens (99.4% drop), completing in 3.19s vs 47.43s.
+            </p>
+            <p>
+              • <strong>Complex Investigations:</strong> For tasks involving deep runtime execution branches or nested DTO payload inspection, the agent combines Sajimora API lookups with source code inspection (<code>read_file</code> / <code>ripgrep</code>), accelerating total wall time by 15.1s.
+            </p>
+            <p>
+              • <strong>Enterprise Lineage:</strong> Ground-truth verification now spans full Controller → Helper → Service flow trace, Spring Data JPA dynamic repository lineage (<code>SpringDataRepositoryGenerated</code>), and configuration discovery with pattern-based secret redaction (<code>[REDACTED]</code>).
+            </p>
+          </div>
+        </div>
+
+      </section>
+
+            <!-- Section 5: Defensive Technical Disclosure and Intellectual Property Notice -->
+      <section class="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-8 text-xs text-rose-200/80 leading-relaxed">
+        <h3 class="text-sm font-bold text-rose-400 uppercase tracking-wider mb-2">5. Defensive Technical Disclosure and Intellectual Property Notice</h3>
+        <p class="mb-3"><strong>5.1 Purpose of publication:</strong> This document publicly discloses selected technical methods, architectural concepts, and implementation approaches developed in connection with the Sajimora&trade; project. It is intended to establish a verifiable public disclosure of the technical subject matter expressly described herein for consideration as prior art.</p>
+        <p class="mb-3"><strong>5.2 Scope:</strong> The disclosed subject matter includes: (1) closed-loop obligation conservation and algebraic path-lattice verification across polyglot boundaries; (2) separation of probabilistic AI-generated candidate evidence from deterministic static verification and verdict certification; and (3) the concrete CST algorithms, mathematical representations, data structures, and empirical measurements described in Sections 2, 3, and 4. The scope is strictly limited to what is sufficiently described herein and does not extend to undisclosed inventions, proprietary systems language architectures, runtime memory models, or future developments of Sajimora&trade;.</p>
+        <p class="mb-3"><strong>5.3 Defensive prior-art intent:</strong> This publication is intended to make the disclosed technical subject matter publicly available for consideration as prior art under applicable patent laws, including 35 U.S.C. § 102 and Article 54 of the European Patent Convention. Whether it affects a particular patent claim depends on the applicable jurisdiction, actual public release date, accessibility, and sufficiency of the disclosure. No guarantee is made that any subsequent patent application or claim will be rejected.</p>
+        <p class="mb-3"><strong>5.4 Copyright:</strong> Copyright in the original text, diagrams, illustrations, and other copyrightable material in this document remains with its respective copyright owner, except where a separate licence expressly provides otherwise.</p>
+        <p class="mb-3"><strong>5.5 Software and trademarks:</strong> This publication does not, by itself, grant a licence to Sajimora software, source code, or other materials outside this document. Software licensing is governed by the applicable software licence. Rights in the Sajimora&trade; name, logos, and branding are addressed separately under applicable trademark laws. Use of the name “Sajimora&trade;” in this document does not itself establish trademark registration.</p>
+        <p class="mb-3"><strong>5.6 Publication record:</strong> Project: <strong>Sajimora&trade;</strong> • Document: <strong>Technical Whitepaper — Defensive Publication</strong> • Version: <strong>1.1</strong> • Publication date: <strong>1 November 2026</strong> • Canonical location: <strong>https://sajimora.com/whitepaper.html</strong> • Publisher: <strong>The Sajimora&trade; Architecture &amp; Research Group</strong> • Contact: <strong>admin@sajimora.com</strong> • Document SHA-256 Digest: <code>9c6a57e9446bf203712dd6f0f2e1c3ce0fb636a4316d6d5de6f387da00f01656</code>.</p>
+        <p class="mt-4 pt-3 border-t border-rose-500/20"><strong>Important:</strong> This notice is a publication statement, not a legal opinion or a substitute for advice from a patent professional. Public disclosure may affect patent rights differently across jurisdictions. Obtain jurisdiction-specific advice before relying on any grace period or filing strategy.</p>
+      </section>
+
+    </article>
+
+    <!-- Footer -->
+    <footer class="mt-16 pt-8 border-t border-white/[0.06] text-center text-xs text-slate-500 font-mono">
+      <img src="sajimora_icon.png" alt="Sajimora" class="w-5 h-5 rounded object-contain inline-block mr-2 align-middle">&copy; 2026 The Sajimora&trade; Project. Technical disclosure and intellectual-property terms are described in this document. Contact: <a href="mailto:admin@sajimora.com" class="text-indigo-400 hover:underline">admin@sajimora.com</a>
+    </footer>
+
+  </main>
+
+</body>
+</html>
