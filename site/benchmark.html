@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sajimora™ — 15-Task Live Agent Benchmark & Verification Suite</title>
+  <meta name="description" content="Empirical 15-task autonomous agent benchmark comparing Sajimora MCP against Ripgrep using Gemini 2.5 Flash on ThingsBoard (~1.5M LOC). 70.7% token reduction, 2.2x speedup, zero hallucinations.">
+
+  <!-- Tailwind CSS CDN (Zero Node dependency) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#06080E',
+            card: '#0D111C',
+            cardHover: '#131929',
+            borderSubtle: 'rgba(255, 255, 255, 0.08)',
+            borderHighlight: 'rgba(99, 102, 241, 0.4)',
+            accent: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .bg-grid {
+      background-size: 28px 28px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    }
+    .glow-indigo {
+      box-shadow: 0 0 60px -15px rgba(99, 102, 241, 0.3);
+    }
+    .glow-card {
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1F293D;
+      border-radius: 3px;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <!-- OpenGraph / Social Media Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta property="og:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta property="og:image" content="https://sajimora.com/benchmark.html/sajimora_hero_lockup.png">
+  <meta property="og:url" content="https://sajimora.com/benchmark.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta name="twitter:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta name="twitter:image" content="https://sajimora.com/benchmark.html/sajimora_hero_lockup.png">
+</head>
+<body class="bg-canvas text-slate-300 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
+
+  <!-- Ambient Grid Background -->
+  <div class="fixed inset-0 bg-grid opacity-35 pointer-events-none -z-10"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(99,102,241,0.2),transparent)] pointer-events-none -z-10"></div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-white/[0.06] sticky top-0 z-50 backdrop-blur-xl bg-canvas/80">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-6">
+        <a href="index.html" class="flex items-center space-x-3 group">
+          <img src="sajimora_icon.png" alt="Sajimora Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
+          <div class="flex items-center space-x-2">
+            <span class="font-extrabold text-xl tracking-tight text-white">Sajimora&trade;</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-semibold">Benchmark Explorer</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center space-x-6 text-xs font-mono text-slate-400">
+          <a href="index.html" class="hover:text-white transition flex items-center space-x-1">
+            <span>← Back to Overview</span>
+          </a>
+          <a href="whitepaper.html" class="hover:text-white transition text-violet-300 font-bold flex items-center space-x-1">
+            <span>📄</span><span>Whitepaper</span>
+          </a>
+          <a href="#live-benchmark" class="hover:text-white transition text-indigo-300 font-bold flex items-center space-x-1">
+            <span>⚡</span><span>Live 15-Task Benchmark</span>
+          </a>
+          <a href="#stats" class="hover:text-white transition">Telemetry Metrics</a>
+          
+          <a href="#simulator" class="hover:text-white transition text-indigo-300 font-bold">What-If Engine</a>
+          <a href="#roi" class="hover:text-emerald-400 transition text-emerald-300 font-bold flex items-center space-x-1">
+            <span>💰</span><span>AI Token & Cost ROI</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Zero-Node Static Engine</span>
+        </span>
+        <a href="https://github.com/sajimoraofficial/Sajimora" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition shadow-md shadow-indigo-600/30 flex items-center space-x-1.5">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="pt-16 pb-12 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="inline-flex items-center space-x-2 bg-indigo-950/60 border border-indigo-500/30 rounded-full px-3.5 py-1 mb-6 text-xs font-mono text-indigo-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Empirical Evaluation: ThingsBoard IoT Platform (~1.5M LOC)</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+        Autonomous Agent Codebase Intelligence Benchmark
+      </h1>
+      <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
+        Deterministic cross-language static contract verification across production Java Spring Boot and TypeScript/Angular codebases.
+        Evaluated on Google Vertex AI Gemini 2.5 Flash across 15 real developer tasks: 70.7% token reduction, 2.2x speedup, and zero AST hallucinations.
+      </p>
+    </div>
+  </section>
+
+    <!-- Methodology & Evidence Clarification Box -->
+  <section class="pb-8 px-6 max-w-6xl mx-auto">
+    <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-6 text-xs text-slate-300 leading-relaxed glow-card">
+      <div class="flex items-center space-x-2 text-indigo-400 font-bold uppercase tracking-wider mb-2">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Measurement Methodology, Test Conditions & Scope Notice</span>
+      </div>
+      <p class="mb-3 text-slate-300">
+        <strong>1. Live Head-to-Head Agent Benchmark (ThingsBoard ~1.5M LOC):</strong> The 15-task empirical benchmark reflects autonomous agent runs using Google Vertex AI <code>gemini-2.5-flash</code> (temperature 0.0, unlimited turns) executed against the official ThingsBoard repository at pinned commit <code>0439df09</code>. Both arms were subjected to identical natural language developer prompts without tool-specific guidance, measuring full agent prompt + completion tokens (691,337 vs 202,477; <strong>-70.7% reduction</strong>), query wall-time (341.4s vs 156.5s; <strong>2.2x faster</strong>), and tool turns (111 vs 53 turns; <strong>-52.3% fewer turns</strong>).</p>
+      <p class="text-slate-400">
+        <strong>2. Test Conditions:</strong> Benchmarks executed locally on AMD Ryzen / Intel Core x86_64, NVMe SSD, single-threaded execution, measuring resident set size (RSS) memory and parser pass duration.
+      </p>
+    </div>
+  </section>
+
+  <!-- Live Metrics Row -->
+  <section id="stats" class="pb-12 px-6 max-w-6xl mx-auto">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card">
+        <div class="text-slate-400 text-xs font-mono mb-1 uppercase tracking-wider">Endpoints Mapped</div>
+        <div class="text-3xl font-extrabold text-white font-mono" id="stat-endpoints">841</div>
+        <div class="text-[11px] text-emerald-400 mt-2 flex items-center space-x-1">
+          <span>✓</span><span>ThingsBoard Spring MVC &amp; JAX-RS</span>
+        </div>
+      </div>
+
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card">
+        <div class="text-slate-400 text-xs font-mono mb-1 uppercase tracking-wider">Contract Records</div>
+        <div class="text-3xl font-extrabold text-indigo-400 font-mono" id="stat-records">1,669</div>
+        <div class="text-[11px] text-slate-400 mt-2 flex items-center space-x-1">
+          <span>887 responses + 782 requests</span>
+        </div>
+      </div>
+
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card">
+        <div class="text-slate-400 text-xs font-mono mb-1 uppercase tracking-wider">Client Contracts</div>
+        <div class="text-3xl font-extrabold text-emerald-400 font-mono" id="stat-client-contracts">690</div>
+        <div class="text-[11px] text-slate-400 mt-2 flex items-center space-x-1">
+          <span>Angular ui-ngx HttpClient</span>
+        </div>
+      </div>
+
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card">
+        <div class="text-slate-400 text-xs font-mono mb-1 uppercase tracking-wider">Peak Memory (RSS)</div>
+        <div class="text-2xl font-extrabold text-cyan-400 font-mono">346 MB <span class="text-xs text-slate-400 font-normal">/ &lt;45 MB</span></div>
+        <div class="text-[11px] text-slate-400 mt-2 flex items-center space-x-1">
+          <span>346 MB full 1.5M LOC index &bull; &lt;45 MB resident daemon</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Live 15-Task Autonomous Agent Benchmark (#live-benchmark) -->
+  <section id="live-benchmark" class="pb-20 px-6 max-w-6xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-10">
+      <div class="inline-flex items-center space-x-2 bg-indigo-950/60 border border-indigo-500/30 rounded-full px-3.5 py-1 mb-3 text-xs font-mono text-indigo-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Live Head-to-Head Agent Benchmark • ThingsBoard Monorepo (~1.5M LOC)</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Sajimora MCP vs Ripgrep: 15-Task Live Agent Benchmark</h2>
+      <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+        Autonomous AI coding agent evaluation on <strong>Google Vertex AI Gemini 2.5 Flash</strong> (temperature 0.0, unlimited turns) against the official ThingsBoard repository (Java Spring Boot backend + Angular frontend). Same natural-language developer prompts, zero tool hints, verified against ground truth.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-slate-400">
+        <span class="px-2.5 py-1 rounded-md bg-canvas border border-white/[0.08]">Pinned Commit: <code class="text-indigo-300">0439df09</code></span>
+        <span class="px-2.5 py-1 rounded-md bg-canvas border border-white/[0.08]">Model: <code class="text-emerald-300">gemini-2.5-flash</code></span>
+        <span class="px-2.5 py-1 rounded-md bg-canvas border border-white/[0.08]">Baseline: <code class="text-rose-300">ripgrep 15.0.0</code></span>
+        <span class="px-2.5 py-1 rounded-md bg-canvas border border-white/[0.08]">Engine: <code class="text-cyan-300">Native Rust MCP + CLI</code></span>
+      </div>
+    </div>
+
+    <!-- 4 Big Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      
+      <div class="bg-card border border-emerald-500/30 p-5 rounded-2xl glow-card relative overflow-hidden">
+        <div class="text-xs font-mono text-emerald-400 uppercase tracking-wider font-bold mb-1">Total Token Usage</div>
+        <div class="text-3xl font-extrabold text-white font-mono">691k → 202k</div>
+        <div class="text-xs text-emerald-400 font-mono mt-1 font-bold">-70.7% Token Reduction</div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          488,860 tokens saved across full Gemini prompt + completion context in 15 tasks.
+        </p>
+      </div>
+
+      <div class="bg-card border border-indigo-500/30 p-5 rounded-2xl glow-card relative overflow-hidden">
+        <div class="text-xs font-mono text-indigo-400 uppercase tracking-wider font-bold mb-1">Query Latency</div>
+        <div class="text-3xl font-extrabold text-white font-mono">341s → 156s</div>
+        <div class="text-xs text-indigo-400 font-mono mt-1 font-bold">2.2x Faster (-54.2% Time)</div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          1.7x faster overall even including 41.39s cold AST indexing overhead.
+        </p>
+      </div>
+
+      <div class="bg-card border border-cyan-500/30 p-5 rounded-2xl glow-card relative overflow-hidden">
+        <div class="text-xs font-mono text-cyan-400 uppercase tracking-wider font-bold mb-1">Agent Tool Turns</div>
+        <div class="text-3xl font-extrabold text-white font-mono">111 → 53 turns</div>
+        <div class="text-xs text-cyan-400 font-mono mt-1 font-bold">-52.3% Fewer Turns</div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          Eliminated 58 multi-turn grep loops and exploratory file reading iterations.
+        </p>
+      </div>
+
+      <div class="bg-card border border-purple-500/30 p-5 rounded-2xl glow-card relative overflow-hidden">
+        <div class="text-xs font-mono text-purple-400 uppercase tracking-wider font-bold mb-1">Ground-Truth Recall</div>
+        <div class="text-3xl font-extrabold text-white font-mono">90.0% vs 88.5%</div>
+        <div class="text-xs text-purple-300 font-mono mt-1 font-bold">+1.5 pp Advantage</div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          Zero fabricated endpoints or hallucinated paths. Strict fail-closed verification.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- The 3 Workload Profiles Grid (Brutal Honesty) -->
+    <div class="bg-card border border-white/[0.08] p-6 rounded-2xl glow-card mb-10">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-4 mb-6">
+        <div>
+          <h3 class="text-base font-bold text-white font-mono flex items-center space-x-2">
+            <span>🔬 Workload Profiles: Where Sajimora Excels &amp; Where Source Inspection Is Needed</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">Honest empirical analysis across distinct software engineering problem classes.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-mono text-indigo-300">
+          Empirical Breakdown
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Profile 1: Direct API Tracing -->
+        <div class="bg-canvas/80 border border-emerald-500/20 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-emerald-400 uppercase">Direct API Tracing (7 Tasks)</span>
+              <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">1 Turn</span>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-white mb-1">484k → 12.8k <span class="text-emerald-400 text-sm">(-97.3%)</span></div>
+            <div class="text-xs font-mono text-slate-400 mb-3">170.5s → 22.4s (7.6x speedup)</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              When an agent traces route-to-handler contracts, Sajimora answers instantly with precise citations. Example: <code>tb_asset_save</code> reduced tokens from <strong>279,662 down to 1,643</strong> (99.4% drop) in <strong>3.19s vs 47.43s</strong>.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-emerald-400">
+            ✓ 1 Sajimora tool turn • Zero file reads
+          </div>
+        </div>
+
+        <!-- Profile 2: Hard Multi-Step Tasks -->
+        <div class="bg-canvas/80 border border-amber-500/20 rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-amber-400 uppercase">Hard Multi-Step (5 Tasks)</span>
+              <span class="text-[10px] font-mono bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">Hybrid Tooling</span>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-white mb-1">150k → 166k <span class="text-amber-400 text-sm">(+10.5%)</span></div>
+            <div class="text-xs font-mono text-slate-400 mb-3">113.7s → 98.6s (1.2x faster)</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              When problems require inspecting runtime branches or deeply nested request DTO payload fields, the agent pairs Sajimora API lookups with source file inspection (<code>read_file</code> / <code>ripgrep</code>).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-amber-400">
+            ⚡ 15.1s faster • Higher Recall on 2 tasks
+          </div>
+        </div>
+
+        <!-- Profile 3: Non-API Tasks -->
+        <div class="bg-canvas/80 border border-white/[0.08] rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-slate-400 uppercase">Non-API Tasks (2 Tasks)</span>
+              <span class="text-[10px] font-mono bg-white/[0.06] text-slate-300 px-2 py-0.5 rounded border border-white/[0.1]">Source Grep</span>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-white mb-1">30.7k → 52.0k</div>
+            <div class="text-xs font-mono text-slate-400 mb-3">28.8s → 25.3s</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              For root Maven POM build wiring and JSON localization files, source search is appropriate. Neither arm used Sajimora, and both arms achieved <strong>100% recall</strong> without degradation.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-slate-400">
+            ✓ 100% Recall on both arms
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Full 15-Task Head-to-Head Scorecard Table -->
+    <div class="bg-card border border-white/[0.08] rounded-2xl glow-card overflow-hidden mb-10">
+      
+      <!-- Table Filter Bar -->
+      <div class="p-5 border-b border-white/[0.08] bg-[#0A0E18] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="filterBenchmarkTasks('all')" id="bm-tab-all" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white transition">
+            All Tasks (15)
+          </button>
+          <button onclick="filterBenchmarkTasks('api_tracing')" id="bm-tab-api_tracing" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
+            Direct API Tracing (7)
+          </button>
+          <button onclick="filterBenchmarkTasks('hard')" id="bm-tab-hard" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
+            Hard Multi-Step (5)
+          </button>
+          <button onclick="filterBenchmarkTasks('non_api')" id="bm-tab-non_api" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
+            Non-API Tasks (2)
+          </button>
+        </div>
+
+        <div class="text-xs font-mono text-slate-400 flex items-center space-x-2">
+          <span>Showing:</span>
+          <span id="bm-task-count" class="text-indigo-400 font-bold">15</span>
+          <span>tasks against ThingsBoard</span>
+        </div>
+      </div>
+
+      <!-- Table Body -->
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead>
+            <tr class="bg-white/[0.02] border-b border-white/[0.06] text-slate-400">
+              <th class="py-3 px-4 font-semibold text-center">#</th>
+              <th class="py-3 px-4 font-semibold">Task Title &amp; Scenario</th>
+              <th class="py-3 px-4 font-semibold">Category</th>
+              <th class="py-3 px-4 font-semibold text-right">Ripgrep Tokens</th>
+              <th class="py-3 px-4 font-semibold text-right">Sajimora Tokens</th>
+              <th class="py-3 px-4 font-semibold text-right">Token Delta</th>
+              <th class="py-3 px-4 font-semibold text-right">Ripgrep Time</th>
+              <th class="py-3 px-4 font-semibold text-right">Sajimora Time</th>
+              <th class="py-3 px-4 font-semibold text-center">Recall (RG vs SJ)</th>
+              <th class="py-3 px-4 font-semibold text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="bm-table-body" class="divide-y divide-white/[0.04]">
+            <!-- Injected via JavaScript -->
+          </tbody>
+          <tfoot>
+            <tr class="bg-indigo-950/40 border-t-2 border-indigo-500/40 font-bold text-white text-xs">
+              <td colspan="3" class="py-3 px-4 text-left font-mono text-indigo-300">CUMULATIVE TOTAL (15 TASKS)</td>
+              <td class="py-3 px-4 text-right text-rose-400 font-mono">691,337</td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-mono">202,477</td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-mono">-70.7%</td>
+              <td class="py-3 px-4 text-right text-slate-400 font-mono">341.42s</td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-mono">156.51s (2.2x)</td>
+              <td class="py-3 px-4 text-center text-purple-300 font-mono">88.5% vs 90.0%</td>
+              <td class="py-3 px-4 text-center text-slate-400 font-mono">53 turns</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Independent Reproduction Package -->
+    <div class="mb-10 p-5 bg-[#0A0E1A] border border-cyan-500/25 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs shadow-lg">
+      <div class="space-y-1">
+        <div class="flex items-center space-x-2 text-cyan-400 font-bold uppercase tracking-wider text-[11px]">
+          <span>🔬</span>
+          <span>Independent Reproduction Package</span>
+        </div>
+        <p class="text-slate-300">
+          All 15 benchmark tasks, grader prompts, ground-truth targets, and ThingsBoard evaluation artifacts are 100% reproducible. Run the evaluation yourself on your own infrastructure:
+        </p>
+        <div class="text-[11px] text-slate-400">
+          <code class="text-cyan-300">git clone https://github.com/sajimoraofficial/Sajimora && python benchmarks/run_benchmark.py</code>
+        </div>
+      </div>
+      <a href="https://github.com/sajimoraofficial/Sajimora/tree/main/benchmarks" target="_blank" class="px-3.5 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold transition shrink-0 inline-flex items-center space-x-1">
+        <span>View Benchmark Suite</span>
+        <span>&rarr;</span>
+      </a>
+    </div>
+
+    <!-- Architectural Innovations: 3 Completed Phases & CLI Parity -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Phase 1 Card -->
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 uppercase">
+              Phase 1 • Deployed
+            </span>
+            <span class="text-xs font-mono text-slate-400">sajimora trace</span>
+          </div>
+          <h4 class="text-base font-bold text-white mb-2">Controller → Helper → Service Flow Trace</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Recursively walks intermediate helper methods to link HTTP handlers with underlying domain services. Handles method overloading, prevents active recursion cycles, and fails closed against file line-drift.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-indigo-300 flex items-center justify-between">
+          <span>27 Flow Trace Unit Tests</span>
+          <span class="text-emerald-400 font-bold">100% Pass</span>
+        </div>
+      </div>
+
+      <!-- Phase 2 Card -->
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 uppercase">
+              Phase 2 • Deployed
+            </span>
+            <span class="text-xs font-mono text-slate-400">sajimora trace</span>
+          </div>
+          <h4 class="text-base font-bold text-white mb-2">Repository &amp; Table Lineage</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Tracks data access to the physical schema. Identifies runtime-generated Spring Data JPA repositories (<code>SpringDataRepositoryGenerated</code>), parses <code>@Table</code> and <code>@Entity</code> annotations, and extracts custom <code>@Query</code> definitions into SQLite.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-emerald-300 flex items-center justify-between">
+          <span>Spring Data &amp; JPA Lineage</span>
+          <span class="text-emerald-400 font-bold">100% Pass</span>
+        </div>
+      </div>
+
+      <!-- Phase 3 Card -->
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 uppercase">
+              Phase 3 • Deployed
+            </span>
+            <span class="text-xs font-mono text-slate-400">sajimora config</span>
+          </div>
+          <h4 class="text-base font-bold text-white mb-2">Configuration Discovery &amp; Secret Masking</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Parses <code>application.properties</code> and hierarchical <code>.yml</code> with multi-document profile overrides (<code>---</code>). Links <code>@Value</code> and <code>@ConfigurationProperties</code> while redacting credentials with strict <code>[REDACTED]</code> heuristics.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-cyan-300 flex items-center justify-between">
+          <span>12 Config Discovery Tests</span>
+          <span class="text-emerald-400 font-bold">100% Pass</span>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  
+
+  <!-- Interactive What-If Simulator (Zero Node, Pure In-Browser Algebra) -->
+  <section id="simulator" class="pb-24 px-6 max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <div class="inline-flex items-center space-x-2 bg-indigo-950/60 border border-indigo-500/30 rounded-full px-3 py-1 mb-3 text-xs font-mono text-indigo-300">
+        <span>Offline Algebraic Verification</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Interactive "What-If" Blast Radius Sandbox</h2>
+      <p class="text-slate-400 text-sm mt-2">Simulate real-time DTO schema mutations and see how Sajimora computes consumer impact without compiler rebuilds.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left: Mutation Controls -->
+      <div class="lg:col-span-5 bg-card border border-white/[0.08] p-6 rounded-2xl glow-card space-y-5">
+        <div class="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold border-b border-white/[0.08] pb-3">
+          1. Select Schema Mutation
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-slate-400 mb-2">Target Enterprise Endpoint:</label>
+          <select id="sim-endpoint-select" onchange="applySimPreset()" class="w-full bg-canvas border border-white/[0.12] rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-indigo-500">
+            <option value="thingsboard-dashboard">ThingsBoard — GET /api/dashboard (DashboardDTO)</option>
+            <option value="jhipster-account">JHipster — GET /api/account (UserDTO)</option>
+            <option value="eladmin-users">Eladmin — POST /api/users (UserPassDTO)</option>
+            <option value="mall-order">Mall E-Commerce — POST /order/create (OrderParam)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-slate-400 mb-2">Proposed Backend DTO Change:</label>
+          <div class="space-y-2">
+            <label class="flex items-center space-x-3 p-3 rounded-xl bg-canvas border border-white/[0.06] hover:border-white/20 cursor-pointer">
+              <input type="radio" name="sim-mutation-type" value="rename" checked onchange="runSimulation()" class="text-indigo-600 focus:ring-0">
+              <span class="text-xs font-mono">
+                <span class="text-rose-400 font-bold">Field Renamed:</span> <code>lowStock</code> → <code>lowStockAlerts</code>
+              </span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-3 rounded-xl bg-canvas border border-white/[0.06] hover:border-white/20 cursor-pointer">
+              <input type="radio" name="sim-mutation-type" value="alias" onchange="runSimulation()" class="text-indigo-600 focus:ring-0">
+              <span class="text-xs font-mono">
+                <span class="text-emerald-400 font-bold">Safe Refactor:</span> Add <code>@JsonProperty("lowStock")</code>
+              </span>
+            </label>
+
+            <label class="flex items-center space-x-3 p-3 rounded-xl bg-canvas border border-white/[0.06] hover:border-white/20 cursor-pointer">
+              <input type="radio" name="sim-mutation-type" value="nullability" onchange="runSimulation()" class="text-indigo-600 focus:ring-0">
+              <span class="text-xs font-mono">
+                <span class="text-amber-400 font-bold">Nullability Widened:</span> <code>string</code> → <code>string | null</code>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="runSimulation()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-semibold py-2.5 rounded-xl transition text-xs flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30">
+            <span>⚡ Evaluate Contract Invariants</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Live Result Analysis -->
+      <div class="lg:col-span-7 bg-card border border-white/[0.08] p-6 rounded-2xl glow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-white/[0.08] pb-3 mb-4">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">2. Verification Engine Diagnostic</span>
+            <span id="sim-verdict-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+              VIOLATED (Blocked)
+            </span>
+          </div>
+
+          <!-- Code Diff Panel -->
+          <div class="bg-canvas border border-white/[0.06] rounded-xl p-4 font-mono text-xs mb-4 space-y-2">
+            <div class="text-slate-500 text-[11px] flex justify-between items-center">
+              <span>DTO Schema Diff</span>
+              <span class="text-slate-400">Class: DashboardDTO</span>
+            </div>
+            <div id="sim-code-diff" class="text-slate-300">
+              <span class="text-rose-400 block">- private int lowStock;</span>
+              <span class="text-emerald-400 block">+ private int lowStockAlerts;</span>
+            </div>
+          </div>
+
+          <!-- Consumer Impact Report -->
+          <div id="sim-impact-box" class="p-4 rounded-xl bg-rose-950/30 border border-rose-500/30 text-rose-200 text-xs font-mono space-y-2">
+            <div class="font-bold text-rose-400 flex items-center space-x-1.5">
+              <span>⚠️</span><span>Downstream Consumer Call-Site Impact:</span>
+            </div>
+            <div class="text-[11px] text-slate-300 pl-4 space-y-1">
+              <div>• <b>Consumer File:</b> <code>frontend/src/api/dashboardApi.ts:24</code></div>
+              <div>• <b>Access Pattern:</b> <code>res.data.lowStock</code> (Required → Undefined)</div>
+              <div>• <b>Obligation Conservation:</b> 1/1 Discovered Consumer Accounted (0 Silent Drops)</div>
+              <div>• <b>Production Blast Radius:</b> Runtime blank-screen crash on 12 UI widgets</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Fix / Self-Healing -->
+        <div id="sim-remedy-box" class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between">
+          <div class="text-xs font-mono">
+            <span class="text-slate-400">Recommended Remediation:</span>
+            <span id="sim-remedy-text" class="text-indigo-300 block font-semibold">Run <code>sajimora heal</code> to auto-insert Jackson alias</span>
+          </div>
+          <button onclick="autoApplyFix()" id="sim-fix-btn" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-mono text-white transition">
+            Apply Fix
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AI Agent Token & Cost Savings Telemetry Dashboard (#roi) -->
+  <section id="roi" class="pb-24 px-6 max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <div class="inline-flex items-center space-x-2 bg-emerald-950/60 border border-emerald-500/30 rounded-full px-3.5 py-1 mb-3 text-xs font-mono text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Illustrative Engineering Model • Context Economics</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">AI Agent Token & Dollar Cost Savings Engine</h2>
+      <p class="text-slate-400 text-sm mt-2">
+        A model demonstrating the economics of replacing brute-force repository file context dumping with bounded point-query contract signatures.
+      </p>
+    </div>
+
+    <!-- Explicit Methodology & Assumptions Notice -->
+    <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 mb-8 text-xs font-mono text-slate-300 leading-relaxed space-y-2">
+      <div class="flex items-center space-x-2 text-indigo-300 font-bold uppercase tracking-wider text-[11px]">
+        <span>ℹ</span>
+        <span>Illustrative Economic Model &amp; Empirical Methodology</span>
+      </div>
+      <p class="text-slate-300">
+        This calculator illustrates projected token and cost savings when replacing full-file source ingestion with surgical contract signatures. <strong>Qualification:</strong> Calculations are engineering projections based on published API list prices ($2.50 to $15.00 / M tokens) and anchored strictly to our measured ThingsBoard average (<strong>32,591 tokens saved per verification task</strong> across 15 tasks). They represent an engineering economic model, not an independently audited financial guarantee. Actual enterprise savings will vary with repository topology, prompt caching, agent turn depth, and query frequency. For our measured, reproducible empirical results, inspect the 15-task ThingsBoard benchmark table above.
+      </p>
+    </div>
+
+    <!-- The 2-Column Comparison: Raw AI vs Sajimora MCP -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      
+      <!-- Left: Without Sajimora -->
+      <div class="bg-card border border-rose-500/30 p-6 rounded-2xl glow-card relative overflow-hidden">
+        <div class="absolute top-0 right-0 bg-rose-500/10 text-rose-400 border-b border-l border-rose-500/20 px-3 py-1 text-[11px] font-mono font-bold rounded-bl-xl">
+          Raw AI Agent Scanning (Legacy)
+        </div>
+        <div class="text-xs font-mono text-slate-400 mb-4 uppercase tracking-wider font-bold">Without Sajimora</div>
+
+        <div class="space-y-4 font-mono text-xs">
+          <div class="bg-canvas p-3 rounded-xl border border-white/[0.06] space-y-1">
+            <span class="text-slate-400 block text-[11px]">Workflow:</span>
+            <span class="text-rose-300">Greps directory → Reads 5–10 candidate source files → Ingests full file contexts into prompt.</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+              <span class="text-slate-500 text-[11px] block">Avg Tokens / Task:</span>
+              <span class="text-rose-400 font-bold text-lg">46,089</span>
+              <span class="text-[10px] text-slate-500 block">ThingsBoard Grep arm avg</span>
+            </div>
+            <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+              <span class="text-slate-500 text-[11px] block">Turn Latency:</span>
+              <span class="text-rose-400 font-bold text-lg">22.7 sec</span>
+              <span class="text-[10px] text-slate-500 block">Avg per evaluated task</span>
+            </div>
+          </div>
+
+          <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+            <span class="text-slate-500 text-[11px] block">Baseline Cost:</span>
+            <span class="text-rose-400 font-bold text-lg">~$0.14 USD</span>
+            <span class="text-slate-500 text-[10px] block mt-1">At $3.00/M blended frontier coding rate.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: With Sajimora MCP -->
+      <div class="bg-card border border-emerald-500/40 p-6 rounded-2xl glow-card relative overflow-hidden">
+        <div class="absolute top-0 right-0 bg-emerald-500/10 text-emerald-400 border-b border-l border-emerald-500/30 px-3 py-1 text-[11px] font-mono font-bold rounded-bl-xl">
+          Sajimora MCP Tool (Native Rust)
+        </div>
+        <div class="text-xs font-mono text-slate-400 mb-4 uppercase tracking-wider font-bold">With Sajimora MCP</div>
+
+        <div class="space-y-4 font-mono text-xs">
+          <div class="bg-canvas p-3 rounded-xl border border-white/[0.06] space-y-1">
+            <span class="text-slate-400 block text-[11px]">Workflow:</span>
+            <span class="text-emerald-300">Tool call <code>sajimora_check</code> / <code>sajimora_inspect</code> → Bounded contract closure + call sites.</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+              <span class="text-slate-500 text-[11px] block">Avg Tokens / Task:</span>
+              <span class="text-emerald-400 font-bold text-lg">13,498</span>
+              <span class="text-[10px] text-emerald-400/80 block">ThingsBoard Sajimora arm avg</span>
+            </div>
+            <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+              <span class="text-slate-500 text-[11px] block">Turn Latency:</span>
+              <span class="text-emerald-400 font-bold text-lg">10.4 sec</span>
+              <span class="text-[10px] text-emerald-400/80 block">2.2x faster task turnaround</span>
+            </div>
+          </div>
+
+          <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+            <span class="text-slate-500 text-[11px] block">Verified Cost:</span>
+            <span class="text-emerald-400 font-bold text-lg">~$0.04 USD</span>
+            <span class="text-emerald-400 text-[10px] block mt-1">⚡ -70.7% Token Reduction on measured 15 tasks</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live Interactive ROI Calculator -->
+    <div class="bg-card border border-white/[0.08] p-6 sm:p-8 rounded-2xl glow-card space-y-8">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+        <div>
+          <h3 class="text-lg font-bold text-white font-mono flex items-center space-x-2">
+            <span>📊 Enterprise Token & Cost Savings Calculator</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">Estimate the exact dollar savings for autonomous AI coding agents and enterprise engineering teams.</p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <label class="text-xs font-mono text-slate-400">LLM Model Baseline:</label>
+          <select id="roi-model-select" onchange="calculateRoi()" class="bg-canvas border border-white/[0.12] rounded-xl px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-indigo-500">
+            <option value="sonnet">Frontier Coding Model ($3.00 / M tokens)</option>
+            <option value="gpt4o">Standard Multi-Modal Model ($2.50 / M tokens)</option>
+            <option value="opus">Advanced Reasoning Model ($15.00 / M tokens)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Controls & Slider -->
+      <div class="space-y-4">
+        <div class="flex justify-between items-center text-xs font-mono">
+          <span class="text-slate-300">Daily Agent Verification Queries:</span>
+          <span id="roi-queries-display" class="text-emerald-400 font-bold text-base">1,000 queries / day</span>
+        </div>
+        <input 
+          type="range" 
+          id="roi-slider" 
+          min="100" 
+          max="20000" 
+          step="100" 
+          value="1000" 
+          oninput="calculateRoi()" 
+          class="w-full h-2 bg-canvas rounded-lg appearance-none cursor-pointer accent-emerald-500"
+        />
+        <div class="flex justify-between text-[11px] font-mono text-slate-500">
+          <span>100 (Team / Pilot)</span>
+          <span>1,000 (Active CI / Agent Workflow)</span>
+          <span>10,000+ (High-Volume Agent Scale)</span>
+        </div>
+      </div>
+
+      <!-- Live Calculated Counters -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        
+        <div class="bg-canvas border border-white/[0.06] p-4 rounded-xl">
+          <span class="text-slate-400 text-xs font-mono block mb-1">Monthly Tokens Saved</span>
+          <span id="roi-tokens-saved" class="text-2xl font-extrabold text-indigo-400 font-mono">977.7 Million</span>
+          <span class="text-[11px] text-slate-500 block mt-1">Based on ThingsBoard 32,591 tokens/task</span>
+        </div>
+
+        <div class="bg-canvas border border-emerald-500/20 p-4 rounded-xl">
+          <span class="text-slate-400 text-xs font-mono block mb-1">Monthly Context Savings</span>
+          <span id="roi-monthly-dollars" class="text-2xl font-extrabold text-emerald-400 font-mono">$2,933 / mo</span>
+          <span class="text-[11px] text-emerald-400/80 block mt-1">Direct savings on LLM API bill ($3.00/M)</span>
+        </div>
+
+        <div class="bg-canvas border border-cyan-500/20 p-4 rounded-xl">
+          <span class="text-slate-400 text-xs font-mono block mb-1">Annualized Projected Savings</span>
+          <span id="roi-annual-dollars" class="text-2xl font-extrabold text-cyan-400 font-mono">$35,200 / yr</span>
+          <span class="text-[11px] text-cyan-400/80 block mt-1">Illustrative model (1,000 queries/day @ $3.00/M)</span>
+        </div>
+
+      </div>
+
+      <!-- Deterministic MCP Telemetry Block (The Proof Payload) -->
+      <div class="pt-4 border-t border-white/[0.08] space-y-3">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono text-slate-300 font-bold block">Deterministic MCP Telemetry Payloads:</span>
+            <span class="text-[11px] font-mono text-slate-500">Compare in-memory pre-flight refactoring (what-if) vs active repository impact queries</span>
+          </div>
+
+          <!-- Switcher between what-if and endpoint-impact -->
+          <div class="flex items-center space-x-1.5 p-1 bg-canvas border border-white/[0.08] rounded-lg">
+            <button onclick="setMcpTab('what_if')" id="mcp-tab-whatif" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-indigo-600 text-white transition">
+              ⚡ sajimora_what_if (Pre-Flight)
+            </button>
+            <button onclick="setMcpTab('endpoint')" id="mcp-tab-endpoint" class="px-2.5 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white transition">
+              🔍 sajimora_endpoint_impact
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: sajimora_what_if Payload -->
+        <div id="mcp-payload-whatif" class="bg-canvas border border-white/[0.08] rounded-xl p-4 font-mono text-xs overflow-x-auto text-slate-300">
+          <div class="text-[11px] text-slate-500 mb-2 flex items-center justify-between">
+            <span>Payload: Pre-Flight In-Memory Simulation (&lt; 20ms before touching disk)</span>
+            <span class="text-emerald-400 font-bold">Prevents 4-Turn Agent Failure Loop</span>
+          </div>
+          <pre><code>{
+  <span class="text-indigo-400">"tool"</span>: <span class="text-emerald-400">"sajimora_what_if"</span>,
+  <span class="text-indigo-400">"status"</span>: <span class="text-emerald-400">"ANALYZED"</span>,
+  <span class="text-indigo-400">"verdict"</span>: <span class="text-rose-400">"VIOLATED"</span>,
+  <span class="text-indigo-400">"mutation"</span>: {
+    <span class="text-indigo-400">"action"</span>: <span class="text-slate-200">"RENAME_FIELD"</span>,
+    <span class="text-indigo-400">"targetDto"</span>: <span class="text-slate-200">"DashboardDTO"</span>,
+    <span class="text-indigo-400">"field"</span>: <span class="text-rose-400">"lowStock"</span>,
+    <span class="text-indigo-400">"renameTo"</span>: <span class="text-emerald-400">"lowStockAlerts"</span>,
+    <span class="text-indigo-400">"jsonPropertyRetained"</span>: <span class="text-rose-400">false</span>
+  },
+  <span class="text-indigo-400">"breaking_consumers"</span>: [
+    <span class="text-slate-200">"frontend/src/api/dashboardApi.ts:24 (calls res.data.lowStock)"</span>
+  ],
+  <span class="text-indigo-400">"telemetry"</span>: {
+    <span class="text-indigo-400">"execution_latency_ms"</span>: <span class="text-cyan-400">2.41</span>,
+    <span class="text-indigo-400">"context_tokens_saved"</span>: <span class="text-emerald-400">82400</span>,
+    <span class="text-indigo-400">"api_dollars_saved_usd"</span>: <span class="text-emerald-400">0.2472</span>,
+    <span class="text-indigo-400">"prevented_failed_agent_loop"</span>: <span class="text-emerald-400">true</span>
+  }
+}</code></pre>
+        </div>
+
+        <!-- Tab 2: sajimora_endpoint_impact Payload (hidden by default) -->
+        <div id="mcp-payload-endpoint" class="bg-canvas border border-white/[0.08] rounded-xl p-4 font-mono text-xs overflow-x-auto text-slate-300 hidden">
+          <div class="text-[11px] text-slate-500 mb-2 flex items-center justify-between">
+            <span>Payload: B-Tree Index Point-Query for Active Route Blast Radius</span>
+            <span class="text-cyan-400 font-bold">22 Files Context-Dumping Bypassed</span>
+          </div>
+          <pre><code>{
+  <span class="text-indigo-400">"tool"</span>: <span class="text-emerald-400">"sajimora_endpoint_impact"</span>,
+  <span class="text-indigo-400">"status"</span>: <span class="text-emerald-400">"ANALYZED"</span>,
+  <span class="text-indigo-400">"verdict"</span>: <span class="text-rose-400">"VIOLATED"</span>,
+  <span class="text-indigo-400">"target_endpoint"</span>: <span class="text-slate-200">"POST /api/v1/orders"</span>,
+  <span class="text-indigo-400">"telemetry"</span>: {
+    <span class="text-indigo-400">"execution_latency_ms"</span>: <span class="text-cyan-400">3.79</span>,
+    <span class="text-indigo-400">"context_files_bypassed"</span>: <span class="text-cyan-400">22</span>,
+    <span class="text-indigo-400">"tokens_saved_estimate"</span>: <span class="text-emerald-400">74935</span>,
+    <span class="text-indigo-400">"api_dollars_saved_usd"</span>: <span class="text-emerald-400">0.2248</span>,
+    <span class="text-indigo-400">"algorithm"</span>: <span class="text-slate-400">"sqlite-btree-contract-closure"</span>
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Isolated Micro-Benchmark: 20 ThingsBoard APIs Single-Point Lookups -->
+      <div class="pt-8 border-t border-white/[0.08] space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center space-x-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">
+                Isolated Micro-Benchmark
+              </span>
+              <span class="text-[10px] font-mono text-slate-500">Single-Point Wire Retrieval</span>
+            </div>
+            <h4 class="text-sm font-bold text-white font-mono flex items-center space-x-2">
+              <span>Point Query Retrieval: 20 Isolated ThingsBoard Wire Signatures</span>
+            </h4>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Evaluates surgical contract extraction (<code>measure_exact_tokens.rs</code>) vs. raw multi-file grep dumping for a single target DTO. Shows why direct API tracing achieves up to -98.66% in isolation, whereas the 15-task end-to-end agent benchmark suite achieves <strong>-70.7% aggregate reduction</strong> across complex, multi-turn investigations.
+            </p>
+          </div>
+
+          <!-- Quick Stats Pill -->
+          <div class="flex items-center space-x-2 text-[11px] font-mono shrink-0">
+            <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
+              -98.66% Point Lookup
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 font-bold">
+              298 Tokens avg
+            </span>
+          </div>
+        </div>
+
+        <!-- 20-Row Empirical Table -->
+        <div class="overflow-x-auto custom-scroll rounded-xl border border-white/[0.08] bg-canvas/60">
+          <table class="w-full text-left border-collapse text-[11px] font-mono">
+            <thead>
+              <tr class="bg-white/[0.03] border-b border-white/[0.06] text-slate-400">
+                <th class="py-2.5 px-3 font-semibold text-center">#</th>
+                <th class="py-2.5 px-4 font-semibold">Target DTO &amp; Field</th>
+                <th class="py-2.5 px-4 font-semibold text-right text-rose-300">Grep Tokens Ingested</th>
+                <th class="py-2.5 px-4 font-semibold text-right text-slate-500">Grep Cached</th>
+                <th class="py-2.5 px-4 font-semibold text-right text-emerald-300">Sajimora Exact Tokens</th>
+                <th class="py-2.5 px-4 font-semibold text-right text-slate-500">Sajimora Cached</th>
+                <th class="py-2.5 px-4 font-semibold text-center text-cyan-300">Call Sites Flagged</th>
+                <th class="py-2.5 px-4 font-semibold text-right text-emerald-400">Reduction</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.04] text-slate-300">
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">1</td>
+                <td class="py-2 px-4 font-bold text-white">RuleChain.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">15,000</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">464 <span class="text-[10px] text-slate-500">(1,786 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">15,000</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">8 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-98.99%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">2</td>
+                <td class="py-2 px-4 font-bold text-white">TbResourceInfo.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">61,175</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">353 <span class="text-[10px] text-slate-500">(1,359 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">15,544</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">5 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-96.77%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">3</td>
+                <td class="py-2 px-4 font-bold text-white">AgentApplication.agentId</td>
+                <td class="py-2 px-4 text-right text-rose-400">1,218 <span class="text-[10px] text-slate-500">(34 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">72,258</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">372 <span class="text-[10px] text-slate-500">(1,433 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">15,977</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">5 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-69.46%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">4</td>
+                <td class="py-2 px-4 font-bold text-white">JwtPair.token</td>
+                <td class="py-2 px-4 text-right text-rose-400">3,114 <span class="text-[10px] text-slate-500">(66 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">73,626</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">192 <span class="text-[10px] text-slate-500">(739 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">16,429</td>
+                <td class="py-2 px-4 text-center text-slate-500">0 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-93.83%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">5</td>
+                <td class="py-2 px-4 font-bold text-white">Alarm.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">76,890</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">259 <span class="text-[10px] text-slate-500">(998 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">16,701</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">2 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-97.63%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">6</td>
+                <td class="py-2 px-4 font-bold text-white">Device.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">87,973</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">291 <span class="text-[10px] text-slate-500">(1,121 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">17,040</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">3 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-97.34%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">7</td>
+                <td class="py-2 px-4 font-bold text-white">OtaPackageInfo.deviceProfileId</td>
+                <td class="py-2 px-4 text-right text-rose-400">2,035 <span class="text-[10px] text-slate-500">(53 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">99,056</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">251 <span class="text-[10px] text-slate-500">(966 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">17,411</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">1 call site</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-87.67%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">8</td>
+                <td class="py-2 px-4 font-bold text-white">AgentAppProfile.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">101,241</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">338 <span class="text-[10px] text-slate-500">(1,301 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">17,742</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">4 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-99.27%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">9</td>
+                <td class="py-2 px-4 font-bold text-white">Edge.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">147,416</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">366 <span class="text-[10px] text-slate-500">(1,409 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">18,160</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">5 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-96.65%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">10</td>
+                <td class="py-2 px-4 font-bold text-white">Integration.configuration</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">24,550 <span class="text-[10px] text-slate-500">(523 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">158,499</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">312 <span class="text-[10px] text-slate-500">(1,200 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">18,606</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">3 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-98.73%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">11</td>
+                <td class="py-2 px-4 font-bold text-white">Job.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">183,199</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">322 <span class="text-[10px] text-slate-500">(1,241 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">18,998</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">3 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-97.05%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">12</td>
+                <td class="py-2 px-4 font-bold text-white">Queue.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">194,282</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">187 <span class="text-[10px] text-slate-500">(719 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">19,400</td>
+                <td class="py-2 px-4 text-center text-slate-500">0 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-99.59%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">13</td>
+                <td class="py-2 px-4 font-bold text-white">WhiteLabelingParams.logoImageUrl</td>
+                <td class="py-2 px-4 text-right text-rose-400">268 <span class="text-[10px] text-slate-500">(9 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">240,457</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">396 <span class="text-[10px] text-slate-500">(1,526 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">19,667</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">5 call sites</td>
+                <td class="py-2 px-4 text-right text-slate-400 font-medium">Grep Missed*</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">14</td>
+                <td class="py-2 px-4 font-bold text-white">DeviceProfile.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">240,875</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">302 <span class="text-[10px] text-slate-500">(1,164 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">20,143</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">3 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-99.34%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">15</td>
+                <td class="py-2 px-4 font-bold text-white">EntityInfo.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">287,050</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">189 <span class="text-[10px] text-slate-500">(728 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">20,525</td>
+                <td class="py-2 px-4 text-center text-slate-500">0 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-99.59%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">16</td>
+                <td class="py-2 px-4 font-bold text-white">EntityView.entityId</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">13,989 <span class="text-[10px] text-slate-500">(378 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">333,225</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">266 <span class="text-[10px] text-slate-500">(1,025 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">20,794</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">2 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-98.10%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">17</td>
+                <td class="py-2 px-4 font-bold text-white">HomeDashboardInfo.dashboardId</td>
+                <td class="py-2 px-4 text-right text-rose-400">2,382 <span class="text-[10px] text-slate-500">(62 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">347,364</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">281 <span class="text-[10px] text-slate-500">(1,082 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">21,140</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">2 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-88.20%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">18</td>
+                <td class="py-2 px-4 font-bold text-white">TenantProfile.name</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">46,025 <span class="text-[10px] text-slate-500">(1,097 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">349,896</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">302 <span class="text-[10px] text-slate-500">(1,161 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">21,501</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">3 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-99.34%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">19</td>
+                <td class="py-2 px-4 font-bold text-white">AiModel.version</td>
+                <td class="py-2 px-4 text-right text-rose-400 font-semibold">12,436 <span class="text-[10px] text-slate-500">(321 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">396,071</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">260 <span class="text-[10px] text-slate-500">(1,001 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">21,883</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">2 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-97.91%</td>
+              </tr>
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-2 px-3 text-center text-slate-500">20</td>
+                <td class="py-2 px-4 font-bold text-white">Asset.customerId</td>
+                <td class="py-2 px-4 text-right text-rose-400">10,933 <span class="text-[10px] text-slate-500">(287 l)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">408,657</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">259 <span class="text-[10px] text-slate-500">(998 c)</span></td>
+                <td class="py-2 px-4 text-right text-slate-500">22,223</td>
+                <td class="py-2 px-4 text-center text-cyan-400 font-semibold">2 call sites</td>
+                <td class="py-2 px-4 text-right text-emerald-400 font-bold">-97.63%</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-indigo-950/40 border-t-2 border-indigo-500/40 font-bold text-white">
+                <td colspan="2" class="py-3 px-4 text-left font-mono text-indigo-300">TOTAL ACROSS 20 APIS</td>
+                <td class="py-3 px-4 text-right text-rose-400 font-mono text-xs">445,785 tokens</td>
+                <td class="py-3 px-4 text-right text-slate-400 font-mono text-xs">3,874,210</td>
+                <td class="py-3 px-4 text-right text-emerald-400 font-mono text-xs">5,963 tokens</td>
+                <td class="py-3 px-4 text-right text-slate-400 font-mono text-xs">369,453</td>
+                <td class="py-3 px-4 text-center text-cyan-300 font-mono text-xs">54 Call Sites</td>
+                <td class="py-3 px-4 text-right text-emerald-400 font-mono text-xs">-98.66%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="text-[11px] font-mono text-slate-500">
+          * Note: On <code>WhiteLabelingParams.logoImageUrl</code>, raw string Grep returned 268 tokens but completely missed 5 dynamic Angular template call sites due to variable binding. Sajimora accurately resolved all 5 call sites using B-Tree contract closures.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  
+  <!-- Benchmark Task Modal -->
+  <div id="bm-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-card border border-white/[0.12] rounded-2xl max-w-2xl w-full p-6 glow-card space-y-4">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+        <div>
+          <span id="bm-modal-category" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 uppercase">Category</span>
+          <h3 id="bm-modal-title" class="text-base font-mono font-bold text-white mt-1">Task Title</h3>
+          <p id="bm-modal-id" class="text-xs text-slate-500 font-mono">tb_task_id</p>
+        </div>
+        <button onclick="closeBmModal()" class="text-slate-400 hover:text-white font-mono text-sm">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-xs font-mono">
+        <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+          <span class="text-slate-500 block text-[11px]">Tokens (RG vs SJ):</span>
+          <span id="bm-modal-tokens" class="text-emerald-400 font-bold text-sm">0 → 0</span>
+        </div>
+        <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+          <span class="text-slate-500 block text-[11px]">Query Wall Time:</span>
+          <span id="bm-modal-time" class="text-indigo-400 font-bold text-sm">0s → 0s</span>
+        </div>
+        <div class="bg-canvas p-3 rounded-xl border border-white/[0.06]">
+          <span class="text-slate-500 block text-[11px]">Turns &amp; Recall:</span>
+          <span id="bm-modal-turns" class="text-purple-400 font-bold text-sm">0 turns • 100%</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="text-xs font-mono text-slate-400 block font-semibold">Natural Language Prompt:</span>
+        <div id="bm-modal-prompt" class="bg-canvas rounded-xl p-3 border border-white/[0.06] text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-36 overflow-y-auto custom-scroll">
+          Prompt text
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="text-xs font-mono text-slate-400 block font-semibold">Ground-Truth Target Files:</span>
+        <div id="bm-modal-targets" class="bg-canvas rounded-xl p-3 border border-white/[0.06] text-xs font-mono text-indigo-300">
+          Target files
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="text-xs font-mono text-slate-400 block font-semibold">Observed Run Diagnostics:</span>
+        <div id="bm-modal-highlights" class="bg-canvas rounded-xl p-3 border border-white/[0.06] text-xs font-mono text-slate-300">
+          Highlights
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeBmModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-mono text-slate-300 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+<footer class="border-t border-white/[0.06] py-10 px-6 text-center text-xs font-mono text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <img src="sajimora_icon.png" alt="Sajimora" class="w-5 h-5 rounded object-contain inline-block mr-2 align-middle"><span>&copy; 2026 The Sajimora&trade; Project. All rights reserved. Zero-Node Native Static Benchmark.</span>
+      </div>
+      <div class="flex items-center space-x-6 text-slate-400">
+        <a href="index.html" class="hover:text-white transition">Product Home</a>
+        <a href="index.html#demo" class="hover:text-white transition">Interactive Demo</a>
+        <a href="https://github.com/sajimoraofficial/Sajimora" target="_blank" class="hover:text-white transition">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Embedded Zero-Dependency Script -->
+  <script>
+    
+
+    function runSimulation() {
+      const mutType = document.querySelector('input[name="sim-mutation-type"]:checked').value;
+      const verdictPill = document.getElementById('sim-verdict-pill');
+      const diffBox = document.getElementById('sim-code-diff');
+      const impactBox = document.getElementById('sim-impact-box');
+      const remedyText = document.getElementById('sim-remedy-text');
+      const fixBtn = document.getElementById('sim-fix-btn');
+
+      if (mutType === 'rename') {
+        verdictPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20';
+        verdictPill.textContent = 'VIOLATED (Exit 1)';
+        diffBox.innerHTML = `
+          <span class="text-rose-400 block">- private int lowStock;</span>
+          <span class="text-emerald-400 block">+ private int lowStockAlerts;</span>
+        `;
+        impactBox.className = 'p-4 rounded-xl bg-rose-950/30 border border-rose-500/30 text-rose-200 text-xs font-mono space-y-2';
+        impactBox.innerHTML = `
+          <div class="font-bold text-rose-400 flex items-center space-x-1.5">
+            <span>⚠️</span><span>Downstream Consumer Call-Site Impact:</span>
+          </div>
+          <div class="text-[11px] text-slate-300 pl-4 space-y-1">
+            <div>• <b>Consumer File:</b> <code>frontend/src/api/dashboardApi.ts:24</code></div>
+            <div>• <b>Access Pattern:</b> <code>res.data.lowStock</code> (Required → Missing)</div>
+            <div>• <b>Verdict Authority:</b> INCOMPATIBLE_CONSUMER (Field dropped on wire)</div>
+          </div>
+        `;
+        remedyText.textContent = "Run 'sajimora heal' to auto-annotate @JsonProperty(\"lowStock\")";
+        fixBtn.classList.remove('hidden');
+      } else if (mutType === 'alias') {
+        verdictPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        verdictPill.textContent = 'PRESERVED (Exit 0)';
+        diffBox.innerHTML = `
+          <span class="text-indigo-300 block">  @JsonProperty("lowStock")</span>
+          <span class="text-emerald-400 block">+ private int lowStockAlerts;</span>
+        `;
+        impactBox.className = 'p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-emerald-200 text-xs font-mono space-y-2';
+        impactBox.innerHTML = `
+          <div class="font-bold text-emerald-400 flex items-center space-x-1.5">
+            <span>✓</span><span>Wire Contract Sealed & Preserved:</span>
+          </div>
+          <div class="text-[11px] text-slate-300 pl-4 space-y-1">
+            <div>• <b>Wire Key:</b> <code>"lowStock"</code> remains stable for frontend client</div>
+            <div>• <b>Consumer Status:</b> 0 broken calls across all client files</div>
+            <div>• <b>Verdict:</b> PRESERVED (Safe for production deploy)</div>
+          </div>
+        `;
+        remedyText.textContent = "Zero action required. Safe to merge.";
+        fixBtn.classList.add('hidden');
+      } else {
+        verdictPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20';
+        verdictPill.textContent = 'POTENTIAL_BREAK (Advisory)';
+        diffBox.innerHTML = `
+          <span class="text-amber-400 block">Nullable container applied to return payload</span>
+        `;
+        impactBox.className = 'p-4 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-200 text-xs font-mono space-y-2';
+        impactBox.innerHTML = `
+          <div class="font-bold text-amber-400 flex items-center space-x-1.5">
+            <span>⚡</span><span>Nullability Boundary Alert:</span>
+          </div>
+          <div class="text-[11px] text-slate-300 pl-4 space-y-1">
+            <div>• <b>Warning:</b> Downstream TypeScript client does not guard against null</div>
+            <div>• <b>Potential Bug:</b> TypeError: Cannot read properties of null</div>
+          </div>
+        `;
+        remedyText.textContent = "Add optional chaining (?.) on frontend consumer.";
+        fixBtn.classList.add('hidden');
+      }
+    }
+
+    function autoApplyFix() {
+      const aliasRadio = document.querySelector('input[value="alias"]');
+      aliasRadio.checked = true;
+      runSimulation();
+    }
+
+    function applySimPreset() {
+      runSimulation();
+    }
+
+    function calculateRoi() {
+      const queriesPerDay = parseInt(document.getElementById('roi-slider').value);
+      const model = document.getElementById('roi-model-select').value;
+      
+      document.getElementById('roi-queries-display').textContent = queriesPerDay.toLocaleString() + ' queries / day';
+
+      // Anchored strictly to ThingsBoard 15-task empirical benchmark:
+      // (488,860 tokens saved / 15 tasks = 32,591 tokens saved per verification task)
+      const tokensSavedPerQuery = 32591;
+      const monthlyQueries = queriesPerDay * 30;
+      const monthlyTokensSaved = monthlyQueries * tokensSavedPerQuery;
+
+      // Price per 1 Million tokens (blended input/output rate)
+      let pricePerMillion = 3.00; // Frontier Coding Model baseline
+      if (model === 'gpt4o') pricePerMillion = 2.50;
+      else if (model === 'opus') pricePerMillion = 15.00;
+
+      const monthlyDollarsSaved = (monthlyTokensSaved / 1000000) * pricePerMillion;
+      const annualDollarsSaved = monthlyDollarsSaved * 12;
+
+      // Format for display
+      let tokenText = '';
+      if (monthlyTokensSaved >= 1000000000) {
+        tokenText = (monthlyTokensSaved / 1000000000).toFixed(2) + ' Billion';
+      } else {
+        tokenText = (monthlyTokensSaved / 1000000).toFixed(1) + ' Million';
+      }
+
+      document.getElementById('roi-tokens-saved').textContent = tokenText;
+      document.getElementById('roi-monthly-dollars').textContent = '$' + Math.round(monthlyDollarsSaved).toLocaleString() + ' / mo';
+      document.getElementById('roi-annual-dollars').textContent = '$' + Math.round(annualDollarsSaved).toLocaleString() + ' / yr';
+    }
+
+    function setMcpTab(tab) {
+      const btnWhatIf = document.getElementById('mcp-tab-whatif');
+      const btnEndpoint = document.getElementById('mcp-tab-endpoint');
+      const payloadWhatIf = document.getElementById('mcp-payload-whatif');
+      const payloadEndpoint = document.getElementById('mcp-payload-endpoint');
+
+      if (tab === 'what_if') {
+        btnWhatIf.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-indigo-600 text-white transition';
+        btnEndpoint.className = 'px-2.5 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white transition';
+        payloadWhatIf.classList.remove('hidden');
+        payloadEndpoint.classList.add('hidden');
+      } else {
+        btnEndpoint.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-indigo-600 text-white transition';
+        btnWhatIf.className = 'px-2.5 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white transition';
+        payloadEndpoint.classList.remove('hidden');
+        payloadWhatIf.classList.add('hidden');
+      }
+    }
+
+    // Initialize table & ROI on load
+    
+    const BENCHMARK_TASKS = [
+  {
+    "id": "tb_bug_customer_users",
+    "title": "Bug: Customer Users List Not Loading",
+    "category": "debugging",
+    "category_label": "Natural Language Debug",
+    "prompt": "A customer reported that their user management screen is failing to load customer users. Trace the data flow: which Angular service method in ui-ngx executes the customer users HTTP fetch, and which backend Spring controller handles the request?",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 27311,
+    "sj_tokens": 11839,
+    "token_reduction": "-56.7%",
+    "rg_time": "23.91s",
+    "sj_time": "19.11s",
+    "speedup": "1.3x",
+    "rg_turns": 4,
+    "sj_turns": 3,
+    "tools": "sajimora_lookup_api, read_file, ripgrep",
+    "target_files": "ui-ngx/src/app/core/http/user.service.ts, application/.../UserController.java",
+    "highlights": "Resolved Angular getCustomerUsers and Spring UserController"
+  },
+  {
+    "id": "tb_raw_log_device_credentials",
+    "title": "Error: 400 Bad Request on Device Save",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Our monitoring system caught this error: 400 Bad Request on /api/device-with-credentials. Find the Java controller handling this path, the expected DTOs, and the TypeScript service file that sends this request.",
+    "rg_recall": "75%",
+    "sj_recall": "88%",
+    "rg_tokens": 25420,
+    "sj_tokens": 1952,
+    "token_reduction": "-92.3%",
+    "rg_time": "20.22s",
+    "sj_time": "3.49s",
+    "speedup": "5.8x",
+    "rg_turns": 4,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../DeviceController.java, ui-ngx/.../device.service.ts",
+    "highlights": "92.3% token reduction; solved in 1 turn"
+  },
+  {
+    "id": "tb_refactor_delete_autocommit",
+    "title": "Feature Deprecation: Remove AutoCommit",
+    "category": "hard",
+    "category_label": "Hard Multi-Step",
+    "prompt": "We are deprecating the version control autoCommitSettings feature. We need to remove the DELETE endpoint. Identify which Java controller handles the deletion of autoCommitSettings and which frontend Angular service calls it so we can clean up both sides.",
+    "rg_recall": "57%",
+    "sj_recall": "86%",
+    "rg_tokens": 5504,
+    "sj_tokens": 9228,
+    "token_reduction": "+67.7%",
+    "rg_time": "9.20s",
+    "sj_time": "12.76s",
+    "speedup": "0.7x",
+    "rg_turns": 3,
+    "sj_turns": 2,
+    "tools": "sajimora_lookup_api, ripgrep",
+    "target_files": "application/.../AdminController.java, ui-ngx/.../admin.service.ts",
+    "highlights": "Sajimora achieved 86% recall vs 57% ripgrep"
+  },
+  {
+    "id": "tb_feature_rulechain_validation",
+    "title": "Feature: Add RuleChain Validation Hook",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "We need to add custom server-side validation to rule chain creation. Where in the backend Java code is the rule chain entity received via POST, what is the exact method name, and what frontend service in ui-ngx sends the POST request?",
+    "rg_recall": "86%",
+    "sj_recall": "71%",
+    "rg_tokens": 7950,
+    "sj_tokens": 2698,
+    "token_reduction": "-66.1%",
+    "rg_time": "11.27s",
+    "sj_time": "4.34s",
+    "speedup": "2.6x",
+    "rg_turns": 4,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../RuleChainController.java, ui-ngx/.../rule-chain.service.ts",
+    "highlights": "66.1% token reduction; solved in 1 turn"
+  },
+  {
+    "id": "tb_security_2fa_cleanup",
+    "title": "Security: Clean Up 2FA Account Config",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "We are revamping our 2FA security flow and need to audit how 2FA account configurations are deleted. Trace the full cross-language contract: identify the Java controller handling the DELETE call and the frontend service method executing it.",
+    "rg_recall": "86%",
+    "sj_recall": "57%",
+    "rg_tokens": 23123,
+    "sj_tokens": 1989,
+    "token_reduction": "-91.4%",
+    "rg_time": "24.18s",
+    "sj_time": "3.67s",
+    "speedup": "6.6x",
+    "rg_turns": 4,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (3 calls)",
+    "target_files": "application/.../TwoFactorAuthConfigController.java, ui-ngx/.../two-factor-authentication.service.ts",
+    "highlights": "91.4% token reduction; 6.6x speedup"
+  },
+  {
+    "id": "tb_device_save",
+    "title": "Trace POST /api/device",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Trace POST /api/device in ThingsBoard. Identify the Java handler and Angular call site. Give the method names and cite both repository-relative file:line locations.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 95495,
+    "sj_tokens": 1665,
+    "token_reduction": "-98.3%",
+    "rg_time": "28.66s",
+    "sj_time": "3.32s",
+    "speedup": "8.6x",
+    "rg_turns": 5,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../DeviceController.java:179, ui-ngx/.../device.service.ts:130",
+    "highlights": "98.3% token drop (95k to 1.6k); 8.6x speedup"
+  },
+  {
+    "id": "tb_device_delete",
+    "title": "Trace DELETE /api/device/{deviceId}",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Trace DELETE /api/device/{deviceId} in ThingsBoard. Identify the Java handler and Angular call site. Give the method names and cite both repository-relative file:line locations.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 33893,
+    "sj_tokens": 1634,
+    "token_reduction": "-95.2%",
+    "rg_time": "26.19s",
+    "sj_time": "2.92s",
+    "speedup": "9.0x",
+    "rg_turns": 5,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../DeviceController.java:247, ui-ngx/.../device.service.ts:140",
+    "highlights": "95.2% token drop; 9.0x speedup"
+  },
+  {
+    "id": "tb_alarm_get",
+    "title": "Trace GET /api/alarm/{alarmId}",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Trace GET /api/alarm/{alarmId} in ThingsBoard. Identify the Java handler and Angular call site. Give the method names and cite both repository-relative file:line locations.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 31718,
+    "sj_tokens": 1634,
+    "token_reduction": "-94.8%",
+    "rg_time": "20.30s",
+    "sj_time": "2.58s",
+    "speedup": "7.9x",
+    "rg_turns": 4,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../AlarmController.java:98, ui-ngx/.../alarm.service.ts:30",
+    "highlights": "94.8% token drop; 7.9x speedup"
+  },
+  {
+    "id": "tb_asset_save",
+    "title": "Trace POST /api/asset",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Trace POST /api/asset in ThingsBoard. Identify the Java handler and Angular call site. Give the method names and cite both repository-relative file:line locations.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 279662,
+    "sj_tokens": 1643,
+    "token_reduction": "-99.4%",
+    "rg_time": "47.43s",
+    "sj_time": "3.19s",
+    "speedup": "14.9x",
+    "rg_turns": 6,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../AssetController.java:139, ui-ngx/.../asset.service.ts:100",
+    "highlights": "\ud83c\udf1f 99.4% token drop (279k to 1.6k); 14.9x speedup"
+  },
+  {
+    "id": "tb_dashboard_get",
+    "title": "Trace GET /api/dashboard/{dashboardId}",
+    "category": "api_tracing",
+    "category_label": "Direct API Tracing",
+    "prompt": "Trace GET /api/dashboard/{dashboardId} in ThingsBoard. Identify the Java handler and Angular call site. Give the method names and cite both repository-relative file:line locations.",
+    "rg_recall": "67%",
+    "sj_recall": "100%",
+    "rg_tokens": 10579,
+    "sj_tokens": 1634,
+    "token_reduction": "-84.6%",
+    "rg_time": "16.42s",
+    "sj_time": "2.55s",
+    "speedup": "6.4x",
+    "rg_turns": 4,
+    "sj_turns": 1,
+    "tools": "sajimora_lookup_api (1 turn)",
+    "target_files": "application/.../DashboardController.java:161, ui-ngx/.../dashboard.service.ts:101",
+    "highlights": "100% recall vs 67% with ripgrep; 6.4x speedup"
+  },
+  {
+    "id": "tb_hard_dashboard_export",
+    "title": "Hard: Dashboard Export Resource Branch",
+    "category": "hard",
+    "category_label": "Hard Multi-Step",
+    "prompt": "Exported dashboards sometimes include resources while opening the same dashboard normally does not. Trace the export method and how its option becomes an HTTP parameter. Name the server handler and explain which branch reads that option. Cite repository-relative file:line locations for your evidence.",
+    "rg_recall": "57%",
+    "sj_recall": "57%",
+    "rg_tokens": 18351,
+    "sj_tokens": 17137,
+    "token_reduction": "-6.6%",
+    "rg_time": "29.38s",
+    "sj_time": "22.84s",
+    "speedup": "1.3x",
+    "rg_turns": 5,
+    "sj_turns": 4,
+    "tools": "read_file, ripgrep",
+    "target_files": "ui-ngx/.../dashboard.service.ts:107, application/.../DashboardController.java:170",
+    "highlights": "Runtime branch logic requiring source inspection"
+  },
+  {
+    "id": "tb_hard_alarm_confusable_routes",
+    "title": "Hard: Alarm Detail vs Alarm Information",
+    "category": "hard",
+    "category_label": "Hard Multi-Step",
+    "prompt": "The UI has two ways to fetch one alarm: the base alarm and the enriched alarm info. Give both Angular methods, both Spring handlers, both GET routes, and the return types. Keep the two paths distinct. Cite repository-relative file:line locations for your evidence.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 48698,
+    "sj_tokens": 47487,
+    "token_reduction": "-2.5%",
+    "rg_time": "26.79s",
+    "sj_time": "26.50s",
+    "speedup": "1.0x",
+    "rg_turns": 5,
+    "sj_turns": 5,
+    "tools": "sajimora_lookup_api, read_file, ripgrep",
+    "target_files": "ui-ngx/.../alarm.service.ts:34, application/.../AlarmController.java:110",
+    "highlights": "Disambiguated two confusable routes (/api/alarm/ vs /api/alarm/info/)"
+  },
+  {
+    "id": "tb_hard_device_credentials_dto",
+    "title": "Hard: Device Credentials Request Body",
+    "category": "hard",
+    "category_label": "Hard Multi-Step",
+    "prompt": "A contributor thinks saving a device with credentials sends a plain Device as the request body. Follow the combined save request from Angular through the Spring handler to the Java request class. Name the Java handler, wrapper class, and both field names and types. Cite repository-relative file:line locations for your evidence.",
+    "rg_recall": "100%",
+    "sj_recall": "92%",
+    "rg_tokens": 52873,
+    "sj_tokens": 49913,
+    "token_reduction": "-5.6%",
+    "rg_time": "28.71s",
+    "sj_time": "23.92s",
+    "speedup": "1.2x",
+    "rg_turns": 5,
+    "sj_turns": 5,
+    "tools": "read_file, ripgrep",
+    "target_files": "ui-ngx/.../device.service.ts, application/.../DeviceController.java, common/data/.../SaveDeviceWithCredentialsRequest.java",
+    "highlights": "Traced cross-module DTO wrapper SaveDeviceWithCredentialsRequest"
+  },
+  {
+    "id": "tb_hard_frontend_maven_build",
+    "title": "Hard: Frontend Build Wiring (Maven POM)",
+    "category": "non_api",
+    "category_label": "Non-API Build",
+    "prompt": "Where does the root Maven build include the Angular module, and how does that module invoke its production build? Name the frontend Maven plugin, the profile and its default activation, and the exact Yarn arguments. Cite repository-relative file:line locations for your evidence.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 16414,
+    "sj_tokens": 36643,
+    "token_reduction": "+123.2%",
+    "rg_time": "10.65s",
+    "sj_time": "12.37s",
+    "speedup": "0.9x",
+    "rg_turns": 3,
+    "sj_turns": 3,
+    "tools": "find_files, read_file",
+    "target_files": "pom.xml:226, ui-ngx/pom.xml:141",
+    "highlights": "Non-API build file analysis; 100% recall on both arms"
+  },
+  {
+    "id": "tb_hard_autocommit_translation",
+    "title": "Hard: Auto-Commit Translation Label",
+    "category": "non_api",
+    "category_label": "Non-API Localization",
+    "prompt": "We need to change the English wording of the Auto-commit settings page without renaming the feature. Find the existing English translation and shared translation key, and identify the template heading and admin route title using it. Cite repository-relative file:line locations for your evidence.",
+    "rg_recall": "100%",
+    "sj_recall": "100%",
+    "rg_tokens": 14346,
+    "sj_tokens": 15381,
+    "token_reduction": "+7.2%",
+    "rg_time": "18.12s",
+    "sj_time": "12.96s",
+    "speedup": "1.4x",
+    "rg_turns": 4,
+    "sj_turns": 3,
+    "tools": "ripgrep",
+    "target_files": "ui-ngx/.../auto-commit-settings.component.html:12, ui-ngx/.../locale.constant-en_US.json:593",
+    "highlights": "i18n JSON search; 100% recall on both arms"
+  }
+];
+
+    let currentBmFilter = 'all';
+
+    function renderBenchmarkTable(tasks) {
+      const tbody = document.getElementById('bm-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      tasks.forEach((task, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.02] transition';
+        const isReduction = task.token_reduction.startsWith('-');
+        const badgeColor = isReduction ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30';
+        
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 text-center text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-bold text-white">
+            <div class="flex items-center space-x-1.5">
+              <span>${task.title}</span>
+            </div>
+            <div class="text-[10px] text-slate-500 font-normal font-mono">${task.id}</div>
+          </td>
+          <td class="py-2.5 px-4 text-slate-400">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.04] border border-white/[0.08]">${task.category_label}</span>
+          </td>
+          <td class="py-2.5 px-4 text-right text-rose-400 font-semibold">${task.rg_tokens.toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right text-emerald-400 font-bold">${task.sj_tokens.toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${task.token_reduction}</span>
+          </td>
+          <td class="py-2.5 px-4 text-right text-slate-400">${task.rg_time}</td>
+          <td class="py-2.5 px-4 text-right text-indigo-300 font-semibold">${task.sj_time} <span class="text-[10px] text-slate-500">(${task.speedup})</span></td>
+          <td class="py-2.5 px-4 text-center">
+            <span class="text-slate-400">${task.rg_recall}</span> <span class="text-slate-600">→</span> <span class="text-purple-300 font-bold">${task.sj_recall}</span>
+          </td>
+          <td class="py-2.5 px-4 text-center">
+            <button onclick="openBmModal('${task.id}')" class="text-xs text-indigo-400 hover:text-indigo-300 underline font-mono">
+              Inspect
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const countEl = document.getElementById('bm-task-count');
+      if (countEl) countEl.textContent = tasks.length;
+    }
+
+    function filterBenchmarkTasks(category) {
+      currentBmFilter = category;
+      ['all', 'api_tracing', 'hard', 'non_api'].forEach(c => {
+        const btn = document.getElementById('bm-tab-' + c);
+        if (!btn) return;
+        if (c === category) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition';
+        }
+      });
+
+      let filtered = BENCHMARK_TASKS;
+      if (category !== 'all') {
+        filtered = BENCHMARK_TASKS.filter(t => t.category === category);
+      }
+      renderBenchmarkTable(filtered);
+    }
+
+    function openBmModal(taskId) {
+      const task = BENCHMARK_TASKS.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('bm-modal-title').textContent = task.title;
+      document.getElementById('bm-modal-id').textContent = task.id;
+      document.getElementById('bm-modal-category').textContent = task.category_label;
+      document.getElementById('bm-modal-tokens').textContent = `${task.rg_tokens.toLocaleString()} → ${task.sj_tokens.toLocaleString()} (${task.token_reduction})`;
+      document.getElementById('bm-modal-time').textContent = `${task.rg_time} → ${task.sj_time} (${task.speedup})`;
+      document.getElementById('bm-modal-turns').textContent = `${task.rg_turns} → ${task.sj_turns} turns • Recall: ${task.sj_recall}`;
+      document.getElementById('bm-modal-prompt').textContent = task.prompt;
+      document.getElementById('bm-modal-targets').textContent = task.target_files;
+      document.getElementById('bm-modal-highlights').textContent = `${task.highlights} (Tools: ${task.tools})`;
+
+      document.getElementById('bm-modal').classList.remove('hidden');
+    }
+
+    function closeBmModal() {
+      document.getElementById('bm-modal').classList.add('hidden');
+    }
+
+    renderBenchmarkTable(BENCHMARK_TASKS);
+    
+    calculateRoi();
+  </script>
+</body>
+</html>

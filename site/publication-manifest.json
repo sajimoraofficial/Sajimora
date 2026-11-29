@@ -1,0 +1,18 @@
+{
+  "project": "Sajimora",
+  "document": "Technical Whitepaper: Evidence-Grounded Static Analysis and Contract Verification",
+  "version": "1.2",
+  "revision_prepared_date": "2026-11-29",
+  "actual_publication_date": null,
+  "publication_status": "local revision; public availability not verified",
+  "canonical_url": "https://sajimora.com/whitepaper.html",
+  "html_sha256": "bbc82ef4ea4186f319ddbb60a28f60fa1f39d3a1454f2cfe94ed682315156601",
+  "previous_version": {
+    "version": "1.1",
+    "recorded_publication_date_assertion": "2026-11-01",
+    "recorded_pdf_sha256": "9c6a57e9446bf203712dd6f0f2e1c3ce0fb636a4316d6d5de6f387da00f01656",
+    "available_snapshot_pdf_sha256": "00578304205cf81ade6492aebaa8a89011da107a629c81f687fe431cb2976f82",
+    "public_availability_and_original_pdf_not_verified": true
+  },
+  "contact": "admin@sajimora.com"
+}

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sajimora™ — Deterministic Verification Engine for AI Coding Agents</title>
+  <meta name="description" content="Stop burning LLM tokens and blowing context windows. Sajimora equips Cursor, Claude Code, and autonomous agents with instantaneous, offline contract verification and exact AST evidence.">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#070A12',
+            card: '#0C101C',
+            cardBorder: 'rgba(255, 255, 255, 0.07)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070A12;
+      color: #94A3B8;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .accent-gradient-text {
+      background: linear-gradient(135deg, #38BDF8 0%, #818CF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .precision-card {
+      background: rgba(12, 16, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+    .code-glow {
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+    .term-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background-color: #38BDF8;
+      vertical-align: -1px;
+      margin-left: 2px;
+      animation: termBlink 1s infinite;
+    }
+    @keyframes termBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+  </style>
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sajimora™ — Deterministic Verification Engine for AI Coding Agents">
+  <meta property="og:description" content="Stop burning LLM tokens and blowing context windows. Sajimora equips Cursor, Claude Code, and autonomous agents with instantaneous, offline contract verification and exact AST evidence.">
+  <meta property="og:image" content="https://sajimora.com/sajimora_hero_lockup.png">
+  <meta property="og:url" content="https://sajimora.com">
+</head>
+<body class="selection:bg-indigo-500 selection:text-white min-h-screen relative overflow-x-hidden antialiased">
+
+  <!-- Ambient Top Glow (Subtle & Restrained) -->
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(56,189,248,0.09),transparent)] pointer-events-none -z-10"></div>
+
+  <!-- Navbar -->
+  <header class="border-b border-white/[0.06] backdrop-blur-md bg-canvas/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <img src="sajimora_icon.png" alt="Sajimora" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
+        <span class="text-xl font-extrabold text-white tracking-tight">Sajimora</span>
+      </a>
+
+      <!-- Center Links -->
+      <nav class="hidden md:flex items-center space-x-1 font-medium text-xs">
+        <a href="index.html" class="px-3 py-1.5 rounded-md text-white font-semibold bg-white/[0.05]">Product</a>
+        <a href="#how-it-works" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Agent Workflow</a>
+        <a href="benchmark.html" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition flex items-center space-x-1 text-cyan-400 font-semibold">
+          <span>⚡</span>
+          <span>15-Task Benchmark</span>
+        </a>
+        <a href="#features" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Features</a>
+        <a href="#architecture" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">MCP Protocol</a>
+        <a href="whitepaper.html" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Whitepaper</a>
+      </nav>
+
+      <!-- Right Action -->
+      <div class="flex items-center space-x-3">
+        <a href="https://github.com/sajimoraofficial/Sajimora" target="_blank" class="px-3.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/20 text-white text-xs font-medium tracking-wide transition flex items-center space-x-2">
+          <svg class="w-3.5 h-3.5 fill-current text-slate-300" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="max-w-7xl mx-auto px-6 pt-14 pb-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+      
+      <!-- Left Column: AI-First Positioning -->
+      <div class="lg:col-span-6 space-y-6">
+        
+        <!-- Status Pill: AI Agent Grounding -->
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span>Native MCP Protocol</span>
+          <span class="text-cyan-600">&bull;</span>
+          <span>70.7% Token Reduction</span>
+          <span class="text-cyan-600">&bull;</span>
+          <span>Zero Hallucinations</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+          The Verification Engine for<br>
+          <span class="accent-gradient-text">AI Coding Agents.</span>
+        </h1>
+
+        <!-- Subtitle: Solving the Token Burn & Context Blowout Crisis -->
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+          Stop burning LLM tokens on brute-force file dumping. Sajimora equips Cursor, Claude Code, Windsurf, and autonomous agents with instantaneous, deterministic AST contract verification. Exact code evidence in &lt;500ms.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="benchmark.html#live-benchmark" class="px-5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-950 font-semibold text-xs tracking-wide transition flex items-center space-x-2 shadow-sm">
+            <span>Explore 15-Task Live Benchmark</span>
+            <span>&rarr;</span>
+          </a>
+          <a href="whitepaper.html" class="px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-medium text-xs tracking-wide transition flex items-center space-x-2">
+            <span>Read Technical Whitepaper</span>
+          </a>
+        </div>
+
+        <!-- 1-Command Install / MCP Quickstart -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between p-1.5 pl-3 rounded-lg bg-[#050811] border border-white/10 font-mono text-xs text-slate-300 max-w-md shadow-inner group">
+            <div class="flex items-center space-x-2 truncate">
+              <span class="text-slate-500 select-none">$</span>
+              <span class="truncate select-all text-slate-200" id="install-cmd">curl -fsSL https://sajimora.com/install.sh | sh</span>
+            </div>
+            <button onclick="copyInstallCmd()" class="px-2.5 py-1 rounded bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition flex items-center space-x-1.5 text-[11px] shrink-0" title="Copy to clipboard">
+              <svg id="copy-icon" class="w-3.5 h-3.5 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="copy-label">Copy</span>
+            </button>
+          </div>
+          <div class="flex items-center space-x-3 pt-2 text-[11px] font-mono text-slate-400">
+            <span>MCP Tool: <code class="text-cyan-400">npx sajimora-mcp</code></span>
+            <span>&bull;</span>
+            <span>Homebrew: <code class="text-slate-300">brew install sajimora</code></span>
+          </div>
+        </div>
+
+        <!-- Audited Empirical Benchmark Highlights (100% Real Measured Data) -->
+        <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-mono text-slate-300">
+          <div class="flex items-center space-x-1.5">
+            <span class="text-emerald-400 font-bold">&check;</span>
+            <span>70.7% Token Reduction</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span class="text-emerald-400 font-bold">&check;</span>
+            <span>2.2&times; Speedup (156s vs 341s)</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span class="text-emerald-400 font-bold">&check;</span>
+            <span>0 Unsound Approvals</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Interactive MCP Verification Tool (Agent Experience) -->
+      <div class="lg:col-span-6">
+        <div class="precision-card rounded-2xl overflow-hidden code-glow">
+          
+          <!-- Card Header & Interactive Toggle -->
+          <div class="px-4 py-3 bg-[#080C16] border-b border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+              <span class="text-[11px] font-mono text-cyan-400 ml-2">mcp: sajimora_verify(contract="api.routes")</span>
+            </div>
+            
+            <!-- Tab Controls: Passing vs Breaking vs Live Terminal -->
+            <div class="flex items-center space-x-1 bg-white/[0.04] p-0.5 rounded-lg border border-white/[0.08]">
+              <button id="tab-btn-passing" onclick="switchDemo('passing')" class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition">
+                &check; Verified Preserved
+              </button>
+              <button id="tab-btn-breaking" onclick="switchDemo('breaking')" class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold text-slate-400 hover:text-white transition">
+                &times; Agent Mutation Caught
+              </button>
+              <button id="tab-btn-terminal" onclick="switchDemo('terminal')" class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold text-slate-400 hover:text-white transition flex items-center space-x-1">
+                <span class="text-cyan-400">▶</span>
+                <span>Live Terminal</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Body: Evidence Inspection -->
+          <div class="p-5 space-y-4">
+            
+            <!-- View 1: PASSING CHECK (VERDICT: PRESERVED) -->
+            <div id="demo-view-passing" class="space-y-4">
+              <!-- Verdict Banner -->
+              <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/20">
+                <div class="flex items-center space-x-2.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wide">MCP VERDICT: PRESERVED</span>
+                  <span class="text-[11px] text-slate-400 hidden sm:inline">&mdash; Wire contract intact</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400 text-right">
+                  <span class="text-white font-bold">412 ms</span> &bull; <span class="text-cyan-400 font-bold">302 tokens</span>
+                </div>
+              </div>
+
+              <!-- Code Evidence Snippets -->
+              <div class="space-y-2.5 text-xs font-mono">
+                <!-- Java Route Definition -->
+                <div class="bg-[#050811] rounded-xl p-3 border border-white/[0.05] space-y-1">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pb-1 border-b border-white/[0.04]">
+                    <span class="text-indigo-400">Java Spring Boot Route Handler</span>
+                    <span>src/service/validator.java:42-49</span>
+                  </div>
+                  <div class="text-slate-300 pt-1 leading-relaxed">
+                    <span class="text-purple-400">@PostMapping</span>(<span class="text-emerald-400">"/api/v1/device"</span>)<br>
+                    <span class="text-blue-400">public</span> ResponseEntity&lt;Device&gt; <span class="text-amber-300">saveDevice</span>(@RequestBody DeviceDto dto)
+                  </div>
+                </div>
+
+                <!-- TypeScript Client Call Site -->
+                <div class="bg-[#050811] rounded-xl p-3 border border-white/[0.05] space-y-1">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pb-1 border-b border-white/[0.04]">
+                    <span class="text-cyan-400">TypeScript API Consumer</span>
+                    <span>src/api/controller.ts:18-22</span>
+                  </div>
+                  <div class="text-slate-300 pt-1 leading-relaxed">
+                    <span class="text-blue-400">export const</span> <span class="text-amber-300">saveDevice</span> = (dto: DeviceDto) =&gt;<br>
+                    &nbsp;&nbsp;httpClient.<span class="text-indigo-300">post</span>&lt;Device&gt;(<span class="text-emerald-400">'/api/v1/device'</span>, dto);
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status note -->
+              <div class="text-[11px] font-mono text-emerald-400/90 flex items-center space-x-1.5">
+                <span>&check;</span>
+                <span>Zero File Dumps: Agent verified wire closure in 1 turn using only 302 tokens (vs 46k tokens baseline).</span>
+              </div>
+            </div>
+
+            <!-- View 2: BREAKING CHANGE CAUGHT (VERDICT: CONTRACT_VIOLATED) -->
+            <div id="demo-view-breaking" class="space-y-4 hidden">
+              <!-- Verdict Banner -->
+              <div class="flex items-center justify-between p-3 rounded-xl bg-rose-500/[0.1] border border-rose-500/30">
+                <div class="flex items-center space-x-2.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                  <span class="text-xs font-mono font-bold text-rose-400 uppercase tracking-wide">MCP VERDICT: VIOLATED (Exit 1)</span>
+                  <span class="text-[11px] text-rose-300/80 hidden sm:inline">&mdash; Agent Renamed Wire Key</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400 text-right">
+                  <span class="text-white font-bold">389 ms</span> &bull; <span class="text-cyan-400 font-bold">285 tokens</span>
+                </div>
+              </div>
+
+              <!-- Code Evidence Snippets (Red/Green Diff) -->
+              <div class="space-y-2.5 text-xs font-mono">
+                <!-- Java DTO Mutation Diff -->
+                <div class="bg-[#050811] rounded-xl p-3 border border-rose-500/20 space-y-1">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pb-1 border-b border-white/[0.04]">
+                    <span class="text-rose-400 font-semibold">Java Backend: AI Agent Renamed Field During Refactor</span>
+                    <span>common/data/.../DeviceDto.java:14</span>
+                  </div>
+                  <div class="text-slate-300 pt-1 leading-relaxed">
+                    <span class="text-rose-400 block bg-rose-950/30 px-1 rounded">- private String deviceId;</span>
+                    <span class="text-emerald-400 block bg-emerald-950/30 px-1 rounded">+ private String id; // AI agent "cleaned up" field name</span>
+                  </div>
+                </div>
+
+                <!-- TypeScript Broken Consumer -->
+                <div class="bg-[#050811] rounded-xl p-3 border border-rose-500/20 space-y-1">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 pb-1 border-b border-white/[0.04]">
+                    <span class="text-rose-400 font-semibold">TypeScript Client: Broken Consumer Call-site Flagged</span>
+                    <span>ui-ngx/.../device.service.ts:24</span>
+                  </div>
+                  <div class="text-slate-300 pt-1 leading-relaxed">
+                    <span class="text-slate-400">const targetId = response.data.<span class="text-rose-400 font-bold underline decoration-rose-500 decoration-2">deviceId</span>;</span>
+                    <span class="text-rose-400 text-[10px] block mt-1">⚠️ [INCOMPATIBLE_CONSUMER] Wire key 'deviceId' dropped. Runtime crash prevented.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status note -->
+              <div class="text-[11px] font-mono text-rose-400 flex items-center space-x-1.5">
+                <span>⚠️</span>
+                <span>Regression Blocked: Sajimora flagged wire mismatch in 389ms. Auto-remedy available via 'sajimora heal'.</span>
+              </div>
+            </div>
+
+            <!-- View 3: LIVE TERMINAL DEMO (Interactive Pure JS Simulation) -->
+            <div id="demo-view-terminal" class="space-y-3 hidden">
+              <div class="bg-[#050811] rounded-xl border border-white/[0.08] p-3.5 font-mono text-xs space-y-3 min-h-[250px] flex flex-col justify-between shadow-2xl">
+                <!-- Terminal stream -->
+                <div id="hero-terminal-body" class="space-y-1.5 text-slate-300">
+                  <!-- Streamed live by TerminalEngine -->
+                </div>
+                <!-- Playback footer bar -->
+                <div class="flex items-center justify-between pt-2.5 border-t border-white/[0.05] text-[10px] text-slate-400">
+                  <div class="flex items-center space-x-2">
+                    <button onclick="heroTerminal.togglePlay()" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/10 text-white flex items-center space-x-1 transition">
+                      <span id="hero-term-play-icon">⏸</span>
+                      <span id="hero-term-play-text">Pause</span>
+                    </button>
+                    <button onclick="heroTerminal.replay()" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/10 text-slate-300 hover:text-white transition">
+                      ↺ Replay
+                    </button>
+                    <button onclick="heroTerminal.toggleSpeed()" id="hero-term-speed-btn" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/10 text-cyan-400 font-semibold transition">
+                      1&times; Speed
+                    </button>
+                  </div>
+                  <div class="text-[10px] text-slate-500 font-mono">
+                    <span class="text-emerald-400 font-semibold">● 0 KB Video Overhead</span> &bull; Pure AST
+                  </div>
+                </div>
+              </div>
+              <div class="text-[11px] font-mono text-cyan-400/90 flex items-center space-x-1.5">
+                <span>⚡</span>
+                <span>Simulating Claude Code / Cursor MCP bridge verifying ThingsBoard (~1.5M LOC) in 412ms.</span>
+              </div>
+            </div>
+
+            <!-- Benchmark Bridge Callout -->
+            <div class="pt-3 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] font-mono text-slate-400 gap-2">
+              <div>
+                <span>ThingsBoard Empirical Benchmark: </span>
+                <span class="text-white font-semibold">70.7% Fewer Tokens</span>
+                <span class="text-slate-500"> &bull; </span>
+                <span class="text-cyan-400 font-semibold">2.2&times; Speedup</span>
+              </div>
+              <a href="benchmark.html#live-benchmark" class="text-xs font-semibold text-white hover:text-cyan-400 transition inline-flex items-center space-x-1">
+                <span>Inspect Benchmark Explorer</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Workflow: Why AI Coding Agents Need Deterministic Guardrails -->
+    <div id="how-it-works" class="pt-20 pb-4">
+      <div class="text-center max-w-3xl mx-auto space-y-3 mb-12">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400 font-semibold bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full inline-block">
+          The Autonomous Agent Verification Loop
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Why AI Coding Agents Need Deterministic Ground-Truth
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Probabilistic LLMs are powerful code generators, but terrible verification checkers. Having an AI agent verify another AI agent creates hallucination loops and context blowout. Sajimora provides mathematical AST truth.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 relative">
+        
+        <!-- Step 1: Agent Acts -->
+        <div class="precision-card rounded-xl p-5 space-y-3 relative group hover:border-white/20 transition">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500 font-bold">01 &bull; CODE GENERATION</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-white/[0.04] text-slate-300 border border-white/10">Cursor / Claude / Devin</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">AI Agent Refactors Code</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            The coding agent generates multi-file diffs across backend services, routes, and client components. Without Sajimora, it has to read dozens of files, burning context windows.
+          </p>
+          <div class="text-[11px] font-mono text-rose-400/90 pt-2 border-t border-white/[0.05]">
+            Without Sajimora: 46k+ tokens burned per query
+          </div>
+        </div>
+
+        <!-- Step 2: Sajimora MCP Verifies -->
+        <div class="precision-card rounded-xl p-5 space-y-3 relative group border-cyan-500/30 hover:border-cyan-500/50 transition">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-cyan-400 font-bold">02 &bull; DETERMINISTIC MCP GATE</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">&lt;500ms Local AST</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Sajimora Returns Ground-Truth</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            The agent calls <code>sajimora_what_if</code> via MCP. In 412ms, Sajimora deterministically traces all route-to-handler bindings and wire schemas, returning surgical AST proof in ~300 tokens.
+          </p>
+          <div class="text-[11px] font-mono text-cyan-400 pt-2 border-t border-white/[0.05]">
+            With Sajimora: 70.7% fewer tokens, 1 MCP turn
+          </div>
+        </div>
+
+        <!-- Step 3: Verified Zero Regressions -->
+        <div class="precision-card rounded-xl p-5 space-y-3 relative group hover:border-white/20 transition">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-emerald-400 font-bold">03 &bull; SELF-HEALED OUTPUT</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Zero Regressions</span>
+          </div>
+          <h3 class="text-sm font-bold text-white">Guaranteed Sound Deployment</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            If a contract is violated, the agent auto-remedies the diff using machine-readable AST citations before committing. Zero silent runtime crashes, zero unsound merge approvals.
+          </p>
+          <div class="text-[11px] font-mono text-emerald-400 pt-2 border-t border-white/[0.05]">
+            &check; 0 unsound approvals across ~1.5M LOC
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5-Column Feature Bar Strip: Built for the AI Agent Era -->
+    <div id="features" class="grid grid-cols-2 md:grid-cols-5 gap-3.5 pt-16">
+      
+      <!-- Card 1 -->
+      <div class="precision-card rounded-xl p-4 space-y-2">
+        <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-cyan-400 flex items-center justify-center text-xs font-mono font-bold">01</div>
+        <h4 class="text-xs font-bold text-white tracking-wide">Native MCP Tool</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">1-click setup for Cursor, Windsurf, Claude Code, and autonomous agent swarms.</p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="precision-card rounded-xl p-4 space-y-2">
+        <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-emerald-400 flex items-center justify-center text-xs font-mono font-bold">02</div>
+        <h4 class="text-xs font-bold text-white tracking-wide">70.7% Less Tokens</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Saves 488,860 tokens across ThingsBoard (~1.5M LOC). Eliminates context blowout.</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="precision-card rounded-xl p-4 space-y-2">
+        <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-indigo-400 flex items-center justify-center text-xs font-mono font-bold">03</div>
+        <h4 class="text-xs font-bold text-white tracking-wide">Zero Hallucinations</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Deterministic compiler AST graph replaces probabilistic AI self-checking.</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="precision-card rounded-xl p-4 space-y-2">
+        <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-amber-400 flex items-center justify-center text-xs font-mono font-bold">04</div>
+        <h4 class="text-xs font-bold text-white tracking-wide">Agent Self-Healing</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Powers <code>sajimora heal</code> to auto-generate contract annotations for failing diffs.</p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="precision-card rounded-xl p-4 space-y-2 col-span-2 md:col-span-1">
+        <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-slate-300 flex items-center justify-center text-xs font-mono font-bold">05</div>
+        <h4 class="text-xs font-bold text-white tracking-wide">Air-Gapped &amp; Safe</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">100% offline, zero-telemetry, and fail-closed enterprise audit readiness.</p>
+      </div>
+
+    </div>
+
+    <!-- Bottom Section: MCP Terminal + Value Pitch + Audited Benchmark Card -->
+    <div id="architecture" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-20">
+      
+      <!-- Left: Real MCP Server & Agent Terminal (Live Simulation) -->
+      <div class="lg:col-span-5">
+        <div class="bg-[#050811] border border-white/[0.08] rounded-xl p-4 shadow-xl font-mono text-xs space-y-3">
+          
+          <div class="flex items-center justify-between pb-2 border-b border-white/[0.05] text-[10px] text-slate-500">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 text-slate-400 font-mono">terminal &mdash; claude / cursor mcp bridge</span>
+            </div>
+            <div class="flex items-center space-x-1.5">
+              <button onclick="archTerminal.replay()" title="Replay terminal animation" class="px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/10 text-slate-400 hover:text-white transition text-[9px]">↺ Replay</button>
+              <button onclick="archTerminal.togglePlay()" id="arch-term-play-btn" class="px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/10 text-slate-400 hover:text-white transition text-[9px]">⏸</button>
+              <button onclick="copyTerminalText()" title="Copy command sequence" class="px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/10 text-slate-400 hover:text-white transition text-[9px] flex items-center space-x-1">
+                <span id="arch-copy-icon">📋</span>
+                <span id="arch-copy-text">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="arch-terminal-body" class="space-y-1.5 text-slate-300 min-h-[190px]">
+            <!-- Injected dynamically by TerminalEngine -->
+          </div>
+
+          <div class="pt-2 border-t border-white/[0.04] flex items-center justify-between text-[10px] text-slate-500">
+            <span class="text-emerald-400 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Daemon Status: READY</span>
+            </span>
+            <span class="font-mono text-slate-600">Local Tree-Sitter &bull; 0 Remote Calls</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Center: Value Headline & CTA -->
+      <div class="lg:col-span-4 space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
+          Deterministic Truth for Autonomous Engineering.
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          AI agents shouldn't guess when refactoring enterprise architecture. Sajimora turns probabilistic coding assistants into reliable, high-precision engineering partners.
+        </p>
+        <div>
+          <a href="benchmark.html#live-benchmark" class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-medium tracking-wide transition">
+            <span>Explore 15-Task Benchmark Explorer &rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Audited 15-Task ThingsBoard KPI Card (100% Measured Data) -->
+      <div class="lg:col-span-3">
+        <div class="precision-card rounded-xl p-5 space-y-4">
+          <div class="text-xs font-bold text-white flex items-center justify-between">
+            <span>ThingsBoard Benchmark</span>
+            <span class="text-[10px] font-mono text-cyan-400">15 Tasks (~1.5M LOC)</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 font-mono text-center">
+            <div>
+              <div class="text-xl font-bold text-white">70.7%</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Tokens Saved</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-white">2.2&times;</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Speedup</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-white">90.0%</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Recall (+1.5%)</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 space-y-1">
+            <div class="text-slate-500 uppercase tracking-wider text-[9px] font-semibold">Gemini 2.5 Flash Baseline</div>
+            <div>Zero Unsound Approvals: 0 breaking mutations labeled PRESERVED across 15 tasks &amp; 200 vectors.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="border-t border-white/[0.06] py-10 px-6 text-xs text-slate-500 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px]">
+      <div class="flex items-center space-x-3 text-slate-400 font-sans">
+        <img src="sajimora_icon.png" alt="Sajimora" class="w-5 h-5 rounded object-contain">
+        <span>&copy; 2026 The Sajimora&trade; Project. All rights reserved.</span>
+      </div>
+
+      <div class="flex items-center space-x-6 text-slate-400">
+        <a href="benchmark.html" class="hover:text-white transition">Benchmark</a>
+        <a href="whitepaper.html" class="hover:text-white transition">Whitepaper</a>
+        <a href="https://github.com/sajimoraofficial/Sajimora" target="_blank" class="hover:text-white transition">GitHub</a>
+        <a href="https://github.com/sajimoraofficial/Sajimora/releases" target="_blank" class="hover:text-white transition">Releases</a>
+        <a href="mailto:admin@sajimora.com" class="hover:text-white transition">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Demo & Clipboard Scripts -->
+  <script>
+    function copyInstallCmd() {
+      const cmd = document.getElementById('install-cmd').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          showCopied();
+        }).catch(() => {
+          fallbackCopy(cmd);
+        });
+      } else {
+        fallbackCopy(cmd);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showCopied();
+      } catch (err) {}
+      document.body.removeChild(textArea);
+    }
+
+    function showCopied() {
+      const label = document.getElementById('copy-label');
+      label.innerText = 'Copied!';
+      label.className = 'text-emerald-400 font-bold';
+      setTimeout(() => {
+        label.innerText = 'Copy';
+        label.className = '';
+      }, 2000);
+    }
+
+    // Terminal Simulation Engine (Zero KB Overhead, Pure DOM)
+    class TerminalEngine {
+      constructor(containerId, playBtnId, speedBtnId) {
+        this.containerId = containerId;
+        this.playBtnId = playBtnId;
+        this.speedBtnId = speedBtnId;
+        this.speed = 1;
+        this.isPlaying = true;
+        this.timer = null;
+        this.stepIdx = 0;
+        this.charIdx = 0;
+        this.currentLineEl = null;
+        this.cursorEl = null;
+
+        this.script = [
+          { type: 'type', prompt: '$ ', text: 'npx sajimora-mcp', speed: 45 },
+          { type: 'pause', ms: 300 },
+          { type: 'line', html: '<span class="text-slate-500">[mcp]</span> registered tools: <span class="text-cyan-400 font-semibold">sajimora_verify</span>, <span class="text-cyan-400 font-semibold">sajimora_what_if</span>, <span class="text-cyan-400 font-semibold">sajimora_heal</span>' },
+          { type: 'line', html: '<span class="text-emerald-400 font-semibold">✔ [ast]</span> indexed <span class="text-white font-bold">1,480</span> ThingsBoard files in <span class="text-white font-bold">1.42s</span> (0 remote calls, 346MB RSS)' },
+          { type: 'pause', ms: 500 },
+          { type: 'type', prompt: '> ', promptColor: 'text-slate-500', text: 'agent.call_tool("sajimora_what_if", patch="diff.patch")', textColor: 'text-cyan-300', speed: 32 },
+          { type: 'pause', ms: 400 },
+          { type: 'temp_line', html: '<span class="text-amber-400">⠋</span> <span class="text-slate-400">evaluating AST wire closure across 48,290 endpoints... (412ms)</span>' },
+          { type: 'pause', ms: 450 },
+          { type: 'replace_temp', html: '<span class="text-emerald-400 font-bold">✔ MCP VERDICT: PRESERVED</span> <span class="text-slate-400 text-[11px]">(0 breaking contract mutations, 302 tokens)</span>' },
+          { type: 'line', html: '<span class="text-slate-500 pl-3">↳ AST evidence: DeviceDto.java:42-49 ➔ controller.ts:18-22 intact</span>' },
+          { type: 'pause', ms: 600 },
+          { type: 'type', prompt: '$ ', text: 'sajimora dashboard --port 8080', speed: 40 },
+          { type: 'pause', ms: 300 },
+          { type: 'line', html: '<span class="text-cyan-400 font-semibold">✔</span> serving local verification dashboard on <span class="text-cyan-300 underline font-semibold">http://localhost:8080</span>' },
+          { type: 'line', html: '<span class="text-slate-600 pl-3">↳ Press Ctrl+C to terminate daemon. Status: READY</span>' },
+          { type: 'pause', ms: 5000 }
+        ];
+      }
+
+      get container() {
+        return document.getElementById(this.containerId);
+      }
+
+      start() {
+        if (!this.container) return;
+        this.clear();
+        this.stepIdx = 0;
+        this.isPlaying = true;
+        this.updatePlayBtn();
+        this.executeStep();
+      }
+
+      clear() {
+        if (this.timer) clearTimeout(this.timer);
+        if (this.container) this.container.innerHTML = '';
+        this.currentLineEl = null;
+        this.cursorEl = null;
+      }
+
+      executeStep() {
+        if (!this.isPlaying) return;
+        if (this.stepIdx >= this.script.length) {
+          this.stepIdx = 0;
+          this.clear();
+        }
+
+        const action = this.script[this.stepIdx];
+        if (action.type === 'type') {
+          this.startTyping(action);
+        } else if (action.type === 'line') {
+          this.appendLine(action.html);
+          this.stepIdx++;
+          this.schedule(120);
+        } else if (action.type === 'temp_line') {
+          this.appendLine(action.html, 'temp-step-line');
+          this.stepIdx++;
+          this.schedule(100);
+        } else if (action.type === 'replace_temp') {
+          const tempEl = this.container.querySelector('.temp-step-line');
+          if (tempEl) {
+            tempEl.innerHTML = action.html;
+            tempEl.classList.remove('temp-step-line');
+          } else {
+            this.appendLine(action.html);
+          }
+          this.stepIdx++;
+          this.schedule(150);
+        } else if (action.type === 'pause') {
+          this.stepIdx++;
+          this.schedule(action.ms);
+        }
+      }
+
+      startTyping(action) {
+        this.removeCursor();
+        const line = document.createElement('div');
+        line.className = 'flex items-center space-x-1.5 flex-wrap';
+
+        const prompt = document.createElement('span');
+        prompt.className = (action.promptColor || 'text-slate-500') + ' select-none font-bold';
+        prompt.innerText = action.prompt;
+        line.appendChild(prompt);
+
+        const textSpan = document.createElement('span');
+        textSpan.className = action.textColor || 'text-white font-mono';
+        line.appendChild(textSpan);
+
+        this.cursorEl = document.createElement('span');
+        this.cursorEl.className = 'term-cursor';
+        line.appendChild(this.cursorEl);
+
+        this.container.appendChild(line);
+        this.currentLineEl = textSpan;
+        this.charIdx = 0;
+
+        this.typeChar(action);
+      }
+
+      typeChar(action) {
+        if (!this.isPlaying) return;
+        if (this.charIdx < action.text.length) {
+          this.currentLineEl.textContent += action.text[this.charIdx];
+          this.charIdx++;
+          const baseDelay = action.speed || 35;
+          const delay = (baseDelay / this.speed) + (Math.random() * 20 - 10);
+          this.timer = setTimeout(() => this.typeChar(action), Math.max(15, delay));
+        } else {
+          this.stepIdx++;
+          this.schedule(200);
+        }
+      }
+
+      appendLine(html, customClass = '') {
+        this.removeCursor();
+        const line = document.createElement('div');
+        line.className = 'text-[11px] leading-relaxed ' + customClass;
+        line.innerHTML = html;
+        this.container.appendChild(line);
+      }
+
+      removeCursor() {
+        if (this.cursorEl && this.cursorEl.parentNode) {
+          this.cursorEl.parentNode.removeChild(this.cursorEl);
+          this.cursorEl = null;
+        }
+      }
+
+      schedule(ms) {
+        if (!this.isPlaying) return;
+        this.timer = setTimeout(() => this.executeStep(), ms / this.speed);
+      }
+
+      togglePlay() {
+        this.isPlaying = !this.isPlaying;
+        this.updatePlayBtn();
+        if (this.isPlaying) {
+          this.executeStep();
+        } else if (this.timer) {
+          clearTimeout(this.timer);
+        }
+      }
+
+      replay() {
+        this.clear();
+        this.stepIdx = 0;
+        this.isPlaying = true;
+        this.updatePlayBtn();
+        this.executeStep();
+      }
+
+      toggleSpeed() {
+        this.speed = this.speed === 1 ? 2 : 1;
+        if (this.speedBtnId) {
+          const btn = document.getElementById(this.speedBtnId);
+          if (btn) btn.innerHTML = this.speed + '&times; Speed';
+        }
+      }
+
+      updatePlayBtn() {
+        if (this.playBtnId) {
+          const btn = document.getElementById(this.playBtnId);
+          if (btn) {
+            btn.innerHTML = this.isPlaying ? '⏸' : '▶';
+          }
+        }
+        const textEl = document.getElementById('hero-term-play-text');
+        const iconEl = document.getElementById('hero-term-play-icon');
+        if (textEl) textEl.innerText = this.isPlaying ? 'Pause' : 'Play';
+        if (iconEl) iconEl.innerText = this.isPlaying ? '⏸' : '▶';
+      }
+    }
+
+    // Instances
+    const archTerminal = new TerminalEngine('arch-terminal-body', 'arch-term-play-btn', null);
+    let heroTerminal = null;
+
+    function copyTerminalText() {
+      const sample = `$ npx sajimora-mcp\n[mcp] registered tools: sajimora_verify, sajimora_what_if, sajimora_heal\n[ast] indexed 1,480 ThingsBoard files in 1.42s\n> agent.call_tool("sajimora_what_if", patch="diff.patch")\n✔ VERDICT: PRESERVED (0 breaking contract mutations, 302 tokens)\n$ sajimora dashboard --port 8080`;
+      navigator.clipboard.writeText(sample).then(() => {
+        const text = document.getElementById('arch-copy-text');
+        if (text) {
+          text.innerText = 'Copied!';
+          setTimeout(() => { text.innerText = 'Copy'; }, 2000);
+        }
+      });
+    }
+
+    function switchDemo(mode) {
+      const viewPassing = document.getElementById('demo-view-passing');
+      const viewBreaking = document.getElementById('demo-view-breaking');
+      const viewTerminal = document.getElementById('demo-view-terminal');
+      const btnPassing = document.getElementById('tab-btn-passing');
+      const btnBreaking = document.getElementById('tab-btn-breaking');
+      const btnTerminal = document.getElementById('tab-btn-terminal');
+
+      const inactiveClass = 'px-2.5 py-1 rounded-md text-[10px] font-mono font-bold text-slate-400 hover:text-white transition';
+
+      if (mode === 'breaking') {
+        viewPassing.classList.add('hidden');
+        viewBreaking.classList.remove('hidden');
+        if (viewTerminal) viewTerminal.classList.add('hidden');
+
+        btnPassing.className = inactiveClass;
+        btnBreaking.className = 'px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 transition';
+        if (btnTerminal) btnTerminal.className = inactiveClass;
+      } else if (mode === 'terminal') {
+        viewPassing.classList.add('hidden');
+        viewBreaking.classList.add('hidden');
+        if (viewTerminal) viewTerminal.classList.remove('hidden');
+
+        btnPassing.className = inactiveClass;
+        btnBreaking.className = inactiveClass;
+        if (btnTerminal) btnTerminal.className = 'px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center space-x-1';
+
+        if (!heroTerminal) {
+          heroTerminal = new TerminalEngine('hero-terminal-body', null, 'hero-term-speed-btn');
+          heroTerminal.start();
+        }
+      } else {
+        viewPassing.classList.remove('hidden');
+        viewBreaking.classList.add('hidden');
+        if (viewTerminal) viewTerminal.classList.add('hidden');
+
+        btnPassing.className = 'px-2.5 py-1 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition';
+        btnBreaking.className = inactiveClass;
+        if (btnTerminal) btnTerminal.className = inactiveClass;
+      }
+    }
+
+    // Auto-start architecture terminal on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      archTerminal.start();
+    });
+    // Fallback if already loaded
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(() => archTerminal.start(), 100);
+    }
+  </script>
+
+</body>
+</html>

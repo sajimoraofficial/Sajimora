@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sajimora™ — Technical Whitepaper & Defensive Prior Art</title>
+  <meta name="description" content="Technical Whitepaper: Deterministic Cross-Language Contract Verification and Evidence-Grounded Static Analysis for Autonomous AI Coding Agents.">
+
+  <!-- Tailwind CSS CDN (Zero Node dependency) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#06080E',
+            card: '#0D111C',
+            cardHover: '#131929',
+            borderSubtle: 'rgba(255, 255, 255, 0.08)',
+            borderHighlight: 'rgba(99, 102, 241, 0.4)',
+            accent: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .bg-grid {
+      background-size: 28px 28px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #1F293D;
+      border-radius: 3px;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <!-- OpenGraph / Social Media Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta property="og:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta property="og:image" content="https://sajimora.com/whitepaper.html/sajimora_hero_lockup.png">
+  <meta property="og:url" content="https://sajimora.com/whitepaper.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sajimora™ — LLM Proposes. Sajimora Verifies.">
+  <meta name="twitter:description" content="Deterministic, evidence-grounded cross-language contract verification for enterprise systems.">
+  <meta name="twitter:image" content="https://sajimora.com/whitepaper.html/sajimora_hero_lockup.png">
+</head>
+<body class="bg-canvas text-slate-300 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
+
+  <!-- Ambient Grid Background -->
+  <div class="fixed inset-0 bg-grid opacity-35 pointer-events-none -z-10"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(99,102,241,0.2),transparent)] pointer-events-none -z-10"></div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-white/[0.06] sticky top-0 z-50 backdrop-blur-xl bg-canvas/80">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-6">
+        <a href="index.html" class="flex items-center space-x-3 group">
+          <img src="sajimora_icon.png" alt="Sajimora Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
+          <div class="flex items-center space-x-2">
+            <span class="font-extrabold text-xl tracking-tight text-white">Sajimora&trade;</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider bg-white/[0.06] border border-white/[0.08] text-slate-400 px-2 py-0.5 rounded-full">Architecture</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-400">
+          <a href="index.html" class="hover:text-white transition">Overview</a>
+          <a href="benchmark.html" class="hover:text-white transition flex items-center space-x-1.5">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-bold">Live</span>
+            <span>15-Task Live Benchmark</span>
+          </a>
+          <a href="whitepaper.html" class="text-white font-semibold flex items-center space-x-1.5 border-b-2 border-indigo-500 pb-1">
+            <span>Whitepaper</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <a href="whitepaper-archive/Sajimora_Technical_Whitepaper.pdf" download class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Historical v1.1 PDF</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-12">
+    <div class="border-b border-white/[0.08] pb-10 mb-12">
+      <div class="inline-flex px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 mb-6">Technical disclosure · revision 1.2</div>
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">Sajimora&trade;: Evidence-Grounded Static Analysis and Contract Verification</h1>
+      <p class="text-lg text-slate-400 max-w-3xl leading-relaxed mb-6">A technical record of source analysis, bounded shape synthesis, and repository evidence.</p>
+      <div class="text-xs font-mono text-slate-400 space-y-2">
+        <p>Author: The Sajimora&trade; Architecture &amp; Research Group · Contact: <a class="text-indigo-400 underline" href="mailto:admin@sajimora.com">admin@sajimora.com</a></p>
+        <p>Revision prepared: 29 November 2026. Public availability of this revision begins when it is actually published; this date does not establish publication.</p>
+        <p><a class="text-indigo-400 underline" href="whitepaper-archive/whitepaper.html">Earlier v1.1 HTML snapshot</a> · <a class="text-indigo-400 underline" href="whitepaper-archive/Sajimora_Technical_Whitepaper.pdf">Earlier v1.1 PDF snapshot</a> · <a class="text-indigo-400 underline" href="publication-manifest.json">Revision manifest</a></p>
+      </div>
+    </div>
+    <article class="space-y-10 text-slate-300 leading-relaxed text-sm">
+      <section class="bg-amber-950/20 border border-amber-500/40 rounded-2xl p-6">
+        <h2 class="text-amber-300 font-bold mb-2">Purpose and scope</h2>
+        <p>This document records the technical subject matter described below for consideration as potential prior art when publicly accessible. Its effect depends on actual public accessibility, dates, the specific disclosure, the claims at issue and applicable law. It does not establish a patent, guarantee freedom to operate, or invalidate any patent. Public disclosure can also affect the publisher's own future patent options.</p>
+        <p class="mt-3">This revision describes selected code-checked implementation mechanisms and their limitations. The earlier snapshot is retained as a historical artifact; its embedded date is an assertion, not independent evidence of public availability. Its benchmark and proposed architecture claims have not been independently revalidated for this revision.</p>
+      </section>
+      <section><h2 class="text-2xl font-bold text-white mb-4">1. Problem and approach</h2>
+        <p>Source-level contract analysis seeks evidence about provider endpoints, client uses, and the data shapes exchanged between them. Text search can locate spelling matches but does not by itself establish type, serialization or call relationships. Sajimora combines syntax-based extraction, representations of wire contracts and evidence-aware comparison. Analysis is bounded and can report unresolved or incomplete evidence; supported languages and constructs vary by component.</p>
+      </section>
+      <section><h2 class="text-2xl font-bold text-white mb-4">2. Sharded syntax-tree cache</h2>
+        <p>One implementation initializes a shared cache with 64 independently locked maps. A key contains the grammar and a 64-bit DefaultHasher result computed from the grammar, source length and source bytes. The hash modulo 64 selects a shard. A worker acquires a read lock and returns a cloned cached tree on a hit. On a miss, it reuses or creates a Tree-sitter parser in thread-local storage keyed by grammar, parses the source, and takes that shard's write lock to insert a clone if the shard contains fewer than 4096 entries.</p>
+        <p class="mt-3">Different shards can be accessed without one common cache lock; operations on the same shard can block. Concurrent misses may parse the same input, and a hash collision is not a source equality check. Clearing the cache takes shard write locks in turn. The implementation does not claim cryptographic hashing, non-blocking execution, or a measured speedup.</p>
+      </section>
+      <section><h2 class="text-2xl font-bold text-white mb-4">3. Bounded structural shape synthesis</h2>
+        <p>A language-independent semantic representation includes literals, objects, arrays, identifiers, branches and unknown nodes, among others. A TypeScript syntax adapter converts supported nodes to this representation. A resolver walks supported expressions and known local bindings to produce a <code>WireType</code> candidate with source evidence. In one example, an object with string and boolean literal properties yields corresponding object properties and evidence; an identifier with no matching local binding yields an unknown type.</p>
+        <p class="mt-3">The implementation's configurable default budget is 256 visited nodes, nesting depth 3, two binding hops and one helper hop. A budget field does not imply full support for the corresponding operation: unsupported calls can resolve to unknown. An empty array yields an unknown element type, while the illustrated resolver uses its first element as evidence for a nonempty array. Supported branch merging can mark a property optional when it appears in only one branch. The candidate is created in shadow status and is not automatically an authoritative verdict; nested unknown values require attention even when container metadata says complete.</p>
+      </section>
+      <section><h2 class="text-2xl font-bold text-white mb-4">4. Repository evidence and limitations</h2>
+        <p>An offline SQLite index stores file information, syntax facts and relationship observations. SHA-256 content fingerprints and separate analyzer input fingerprints support incremental refresh. Query results can include source spans, candidate symbols and candidate relationships. Calls and imports can remain unresolved and inferred edges are not proof of semantic relationships. A consumer should inspect source evidence and run relevant contract checks before relying on a candidate.</p>
+        <p class="mt-3">Structural candidates can be used in contract-analysis workflows subject to the relevant integration and acceptance policy. This disclosure does not assert complete language coverage, universal automatic repairs, or an unconditional pass/fail rule.</p>
+      </section>
+      <section><h2 class="text-2xl font-bold text-white mb-4">5. Publication record and rights</h2>
+        <p>The historic v1.1 files are preserved above. The earlier manifest recorded a PDF digest that does not match the PDF available in this checkout; the revised manifest records both values without asserting which artifact was publicly served. Preserve copies and independent dated evidence when this revision actually becomes accessible. A local preparation date or a file hash alone does not prove publication.</p>
+        <p class="mt-3">Copyright in this document's original expression remains with its respective owner unless separately licensed. Software is governed by its applicable licence; this disclosure does not itself grant a software licence. Sajimora branding and trademarks are addressed separately.</p>
+      </section>
+    </article>
+    <footer class="mt-16 pt-8 border-t border-white/[0.06] text-center text-xs text-slate-500 font-mono">&copy; 2026 The Sajimora&trade; Project · <a class="text-indigo-400 underline" href="mailto:admin@sajimora.com">admin@sajimora.com</a></footer>
+  </main>
+</body>
+</html>

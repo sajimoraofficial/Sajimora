@@ -1,0 +1,12 @@
+# Sajimora™ Defensive Technical Disclosure — Publication Manifest
+Project:           Sajimora™
+Document:          Sajimora™: Deterministic Cross-Language Contract Verification and Evidence-Grounded Static Analysis
+Version:           1.1
+Release Date:      2026-11-01
+Canonical URL:     https://sajimora.com/whitepaper.html
+PDF File:          Sajimora_Technical_Whitepaper.pdf
+PDF SHA-256:       9c6a57e9446bf203712dd6f0f2e1c3ce0fb636a4316d6d5de6f387da00f01656
+Copyright:         © 2026 The Sajimora™ Project. All rights reserved.
+Publisher:         The Sajimora™ Architecture & Research Group
+Contact:           admin@sajimora.com
+Legal Notice:      Defensive technical disclosure intended for consideration as potential prior art. "Sajimora™" is an unregistered common law trademark claimed through prior commercial use.

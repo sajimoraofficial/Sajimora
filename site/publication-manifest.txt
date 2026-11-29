@@ -1,0 +1,8 @@
+Sajimora technical disclosure: revision 1.2
+Prepared: 2026-11-29
+Actual public availability: not verified
+Canonical URL: https://sajimora.com/whitepaper.html
+HTML SHA-256: bbc82ef4ea4186f319ddbb60a28f60fa1f39d3a1454f2cfe94ed682315156601
+Historical v1.1 PDF SHA-256 in this checkout: 00578304205cf81ade6492aebaa8a89011da107a629c81f687fe431cb2976f82
+Previously recorded PDF SHA-256: 9c6a57e9446bf203712dd6f0f2e1c3ce0fb636a4316d6d5de6f387da00f01656
+The mismatch is unresolved; neither hash proves public availability.
