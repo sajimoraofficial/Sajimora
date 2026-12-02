@@ -1,59 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <!-- Gradients -->
-    <linearGradient id="blueGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="sjmBg" x1="60" y1="6" x2="60" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15203B"/>
+      <stop offset="55%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#060912"/>
+    </linearGradient>
+    <linearGradient id="sjmRim" x1="10" y1="6" x2="110" y2="115" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#0B78FF"/>
-      <stop offset="100%" stop-color="#0052CC"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#6366F1"/>
     </linearGradient>
-    <linearGradient id="cyanGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#5EEAD4"/>
-      <stop offset="60%" stop-color="#22D3B6"/>
-      <stop offset="100%" stop-color="#0D9488"/>
+    <linearGradient id="sjmS" x1="24" y1="35" x2="48" y2="77" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
     </linearGradient>
-    <linearGradient id="layerTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="#22D3B6" stop-opacity="0.9"/>
+    <linearGradient id="sjmJ" x1="34" y1="35" x2="58" y2="89" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
     </linearGradient>
-    <linearGradient id="layerBase" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B78FF" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#22D3B6" stop-opacity="0.3"/>
+    <linearGradient id="sjmM" x1="61" y1="35" x2="96" y2="77" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5B4FC"/>
+      <stop offset="100%" stop-color="#6366F1"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
   </defs>
 
-  <!-- Dark Background Rounded Container (Optional display) -->
-  <rect width="120" height="120" rx="26" fill="#0D1B2A"/>
+  <!-- Outer Precision Verification Shield -->
+  <path d="M 60 6 L 110 24 V 63 C 110 89 89 105 60 115 C 31 105 10 89 10 63 V 24 L 60 6 Z"
+        fill="url(#sjmBg)"
+        stroke="url(#sjmRim)"
+        stroke-width="3.6"
+        stroke-linejoin="round"/>
 
-  <!-- Isometric Hexagonal Portal Outer Frame -->
-  <!-- Left Blue Wing / Arm -->
-  <path d="M 60 14 L 20 37 L 20 62 L 34 54 L 34 45 L 60 30 Z" fill="url(#blueGlow)" filter="url(#glow)"/>
-  
-  <!-- Right Cyan Wing / Arm -->
-  <path d="M 60 14 L 100 37 L 100 62 L 86 54 L 86 45 L 60 30 Z" fill="url(#cyanGlow)" filter="url(#glow)"/>
+  <!-- Subtle Upper Glass Bevel Highlight -->
+  <path d="M 60 9.5 L 106.5 26 V 42 C 84 30 36 30 13.5 42 V 26 L 60 9.5 Z"
+        fill="rgba(255,255,255,0.045)"/>
 
-  <!-- Bottom Lower Prisms -->
-  <path d="M 20 62 L 20 83 L 60 106 L 60 92 L 34 77 L 34 68 Z" fill="url(#blueGlow)"/>
-  <path d="M 100 62 L 100 83 L 60 106 L 60 92 L 86 77 L 86 68 Z" fill="url(#cyanGlow)"/>
+  <!-- Letter S (Cyan-Sky Geometric Ribbon) -->
+  <path d="M 46.5 35.5 H 30.5 L 24 42 V 52 L 30 58 H 39 L 40.5 59.5 V 68 L 38.5 70 H 24 L 26.5 77 H 41.5 L 48 70.5 V 57 L 42 51 H 32.5 L 31 49.5 V 43.5 L 32.5 42 H 44.5 L 46.5 35.5 Z"
+        fill="url(#sjmS)"/>
 
-  <!-- Isometric Floating Layer 1 (Base Layer) -->
-  <path d="M 60 68 L 84 82 L 60 96 L 36 82 Z" fill="url(#layerBase)"/>
-  <path d="M 36 82 L 60 96 L 60 100 L 36 86 Z" fill="#0052CC" opacity="0.6"/>
-  <path d="M 84 82 L 60 96 L 60 100 L 84 86 Z" fill="#0D9488" opacity="0.6"/>
-
-  <!-- Isometric Floating Layer 2 (Middle Layer) -->
-  <path d="M 60 54 L 84 68 L 60 82 L 36 68 Z" fill="url(#layerTop)" filter="url(#glow)"/>
-  <path d="M 36 68 L 60 82 L 60 85 L 36 71 Z" fill="#0284C7" opacity="0.8"/>
-  <path d="M 84 68 L 60 82 L 60 85 L 84 71 Z" fill="#0F766E" opacity="0.8"/>
-
-  <!-- Central Verification Checkmark (3D Floating) -->
-  <path d="M 48 50 L 57 60 L 74 38" 
-        stroke="#FFFFFF" 
-        stroke-width="6.5" 
-        stroke-linecap="round" 
+  <!-- Letter J (Central Keystone Hook Interlocked Under S) -->
+  <path d="M 35.5 80.5 H 49 V 35.5 H 58 V 81 L 50.5 88.5 H 33.5 L 35.5 80.5 Z"
+        fill="url(#sjmJ)"
+        stroke="#0A101F"
+        stroke-width="3.8"
         stroke-linejoin="round"
-        filter="url(#glow)"/>
+        paint-order="stroke fill"/>
+
+  <!-- Letter M (Indigo Twin-Apex Architectural Crown) -->
+  <path d="M 61 77 V 35.5 H 69.5 L 78.5 52.5 L 87.5 35.5 H 96 V 77 H 87.5 V 50 L 78.5 67 L 69.5 50 V 77 H 61 Z"
+        fill="url(#sjmM)"/>
 </svg>
