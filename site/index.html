@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sajimora™ — Deterministic Verification Engine for AI Coding Agents</title>
-  <meta name="description" content="Stop burning LLM tokens and blowing context windows. Sajimora equips Cursor, Claude Code, and autonomous agents with instantaneous, offline contract verification and exact AST evidence.">
+  <title>Sajimora™ v0.2.0-beta.1 — Cross-Language Contract Verification &amp; Repository Brain</title>
+  <meta name="description" content="Stop burning LLM tokens on blind file reads. Sajimora equips Cursor, Claude Code, and autonomous agents with deterministic cross-language contract verification, multi-app SQLite cataloging, and a persistent offline Repository Brain across 8 languages.">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -73,8 +73,8 @@
 
   <!-- OpenGraph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Sajimora™ — Deterministic Verification Engine for AI Coding Agents">
-  <meta property="og:description" content="Stop burning LLM tokens and blowing context windows. Sajimora equips Cursor, Claude Code, and autonomous agents with instantaneous, offline contract verification and exact AST evidence.">
+  <meta property="og:title" content="Sajimora™ v0.2.0-beta.1 — Cross-Language Contract Verification &amp; Repository Brain">
+  <meta property="og:description" content="Deterministic cross-language contract verification, multi-app SQLite cataloging, and a persistent offline Repository Brain across 8 languages.">
   <meta property="og:image" content="https://sajimora.com/sajimora_hero_lockup.png">
   <meta property="og:url" content="https://sajimora.com">
 </head>
@@ -88,21 +88,21 @@
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       
       <!-- Brand Logo -->
-      <a href="index.html" class="flex items-center space-x-3 group">
+      <a href="index.html" class="flex items-center space-x-3 group shrink-0">
         <img src="sajimora_icon.png" alt="Sajimora" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
         <span class="text-xl font-extrabold text-white tracking-tight">Sajimora</span>
       </a>
 
       <!-- Center Links -->
-      <nav class="hidden md:flex items-center space-x-1 font-medium text-xs">
+      <nav class="hidden lg:flex items-center space-x-1 font-medium text-xs whitespace-nowrap">
         <a href="index.html" class="px-3 py-1.5 rounded-md text-white font-semibold bg-white/[0.05]">Product</a>
         <a href="#how-it-works" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Agent Workflow</a>
         <a href="benchmark.html" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition flex items-center space-x-1 text-cyan-400 font-semibold">
           <span>⚡</span>
-          <span>15-Task Benchmark</span>
+          <span>Benchmarks</span>
         </a>
-        <a href="#features" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Features</a>
-        <a href="#architecture" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">MCP Protocol</a>
+        <a href="#features" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Capabilities</a>
+        <a href="#architecture" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Brain &amp; MCP</a>
         <a href="whitepaper.html" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Whitepaper</a>
       </nav>
 
@@ -125,13 +125,13 @@
       <div class="lg:col-span-6 space-y-6">
         
         <!-- Status Pill: AI Agent Grounding -->
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300">
+        <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          <span>Native MCP Protocol</span>
+          <span>v0.2.0-beta.1</span>
           <span class="text-cyan-600">&bull;</span>
-          <span>70.7% Token Reduction</span>
+          <span>8 Parsed Languages</span>
           <span class="text-cyan-600">&bull;</span>
-          <span>Zero Hallucinations</span>
+          <span>Offline Repository Brain &amp; Catalog</span>
         </div>
 
         <!-- Headline -->
@@ -142,13 +142,13 @@
 
         <!-- Subtitle: Solving the Token Burn & Context Blowout Crisis -->
         <p class="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-          Stop burning LLM tokens on brute-force file dumping. Sajimora equips Cursor, Claude Code, Windsurf, and autonomous agents with instantaneous, deterministic AST contract verification. Exact code evidence in &lt;500ms.
+          Stop burning LLM tokens on blind file dumps. Sajimora equips Cursor, Claude Code, and autonomous agents with deterministic AST contract verification, multi-app SQLite cataloging (<code>sajimora catalog</code>), and a persistent offline Repository Brain across Rust, Python, TypeScript/JS, Java, Go, C#, Kotlin, and PHP.
         </p>
 
         <!-- CTA Buttons -->
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a href="benchmark.html#live-benchmark" class="px-5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-950 font-semibold text-xs tracking-wide transition flex items-center space-x-2 shadow-sm">
-            <span>Explore 15-Task Live Benchmark</span>
+            <span>Explore Benchmarks &amp; Multi-Repo Data</span>
             <span>&rarr;</span>
           </a>
           <a href="whitepaper.html" class="px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-medium text-xs tracking-wide transition flex items-center space-x-2">
@@ -179,7 +179,7 @@
         <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-mono text-slate-300">
           <div class="flex items-center space-x-1.5">
             <span class="text-emerald-400 font-bold">&check;</span>
-            <span>70.7% Token Reduction</span>
+            <span>70.7% Token Reduction (15-Task Suite)</span>
           </div>
           <div class="flex items-center space-x-1.5">
             <span class="text-emerald-400 font-bold">&check;</span>
@@ -187,7 +187,7 @@
           </div>
           <div class="flex items-center space-x-1.5">
             <span class="text-emerald-400 font-bold">&check;</span>
-            <span>0 Unsound Approvals</span>
+            <span>Fail-Closed Evidence Labeling</span>
           </div>
         </div>
 
@@ -316,7 +316,7 @@
               <!-- Status note -->
               <div class="text-[11px] font-mono text-rose-400 flex items-center space-x-1.5">
                 <span>⚠️</span>
-                <span>Regression Blocked: Sajimora flagged wire mismatch in 389ms. Auto-remedy available via 'sajimora heal'.</span>
+                <span>Regression Blocked: Sajimora flagged wire mismatch in 389ms. Auto-remediation preview available via <code>sjm fix</code>.</span>
               </div>
             </div>
 
@@ -443,38 +443,65 @@
       <!-- Card 1 -->
       <div class="precision-card rounded-xl p-4 space-y-2">
         <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-cyan-400 flex items-center justify-center text-xs font-mono font-bold">01</div>
-        <h4 class="text-xs font-bold text-white tracking-wide">Native MCP Tool</h4>
-        <p class="text-[11px] text-slate-400 leading-relaxed">1-click setup for Cursor, Windsurf, Claude Code, and autonomous agent swarms.</p>
+        <h4 class="text-xs font-bold text-white tracking-wide">Unified <code>sjm</code> MCP &amp; CLI</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Exposes <code>sjm</code> (<code>brain</code>, <code>catalog</code>, <code>indexed_route</code> views) plus <code>sajimora_what_if</code>, <code>sajimora_inspect</code>, and <code>sajimora_endpoint_impact</code>.</p>
       </div>
 
       <!-- Card 2 -->
       <div class="precision-card rounded-xl p-4 space-y-2">
         <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-emerald-400 flex items-center justify-center text-xs font-mono font-bold">02</div>
         <h4 class="text-xs font-bold text-white tracking-wide">70.7% Less Tokens</h4>
-        <p class="text-[11px] text-slate-400 leading-relaxed">Saves 488,860 tokens across ThingsBoard (~1.5M LOC). Eliminates context blowout.</p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">691,337 &rarr; 202,477 tokens across the 15-task ThingsBoard (~1.5M LOC) benchmark suite.</p>
       </div>
 
       <!-- Card 3 -->
       <div class="precision-card rounded-xl p-4 space-y-2">
         <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-indigo-400 flex items-center justify-center text-xs font-mono font-bold">03</div>
-        <h4 class="text-xs font-bold text-white tracking-wide">Zero Hallucinations</h4>
-        <p class="text-[11px] text-slate-400 leading-relaxed">Deterministic compiler AST graph replaces probabilistic AI self-checking.</p>
+        <h4 class="text-xs font-bold text-white tracking-wide">8 Parsed Languages</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Tree-sitter adapters for Rust, Python (FastAPI/Pydantic), TypeScript/JS, Java (Spring), Go, C#, Kotlin, and PHP + config metadata.</p>
       </div>
 
       <!-- Card 4 -->
       <div class="precision-card rounded-xl p-4 space-y-2">
         <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-amber-400 flex items-center justify-center text-xs font-mono font-bold">04</div>
-        <h4 class="text-xs font-bold text-white tracking-wide">Agent Self-Healing</h4>
-        <p class="text-[11px] text-slate-400 leading-relaxed">Powers <code>sajimora heal</code> to auto-generate contract annotations for failing diffs.</p>
+        <h4 class="text-xs font-bold text-white tracking-wide">Offline Repository Brain</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed">SQLite + canonical Merkle treap (<code>merkle-treap-sha256-v1</code>), scoped invalidation, 100-line paginated definitions, and 16 KiB MCP caps.</p>
       </div>
 
       <!-- Card 5 -->
       <div class="precision-card rounded-xl p-4 space-y-2 col-span-2 md:col-span-1">
         <div class="w-7 h-7 rounded-lg bg-white/[0.04] text-slate-300 flex items-center justify-center text-xs font-mono font-bold">05</div>
-        <h4 class="text-xs font-bold text-white tracking-wide">Air-Gapped &amp; Safe</h4>
-        <p class="text-[11px] text-slate-400 leading-relaxed">100% offline, zero-telemetry, and fail-closed enterprise audit readiness.</p>
+        <h4 class="text-xs font-bold text-white tracking-wide">Multi-App Contract Catalog</h4>
+        <p class="text-[11px] text-slate-400 leading-relaxed"><code>sajimora catalog</code> discovers monorepo roots, expands FastAPI entries, binds routes in SQLite, and reuses worktree caches.</p>
       </div>
 
+    </div>
+
+    <!-- Latest Architecture Strip: Unified Workspace & Evidence Boundaries -->
+    <div class="pt-14">
+      <div class="precision-card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Release v0.2.0-beta.1 &bull; Updated Dec 2026</span>
+            <h3 class="text-base font-bold text-white mt-0.5">Unified Rust Workspace: Brain, Catalog &amp; Contract Core</h3>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 bg-canvas px-3 py-1 rounded-lg border border-white/[0.08]">1 Root Cargo.lock &bull; Offline-First SQLite WAL</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-canvas/70 border border-white/[0.06] rounded-xl p-4 space-y-1.5">
+            <div class="font-mono font-bold text-cyan-400">Embedded Brain Host (<code>view: "brain"</code>)</div>
+            <p class="text-slate-400 leading-relaxed">Runs <code>semantic</code>, <code>flow</code>, <code>compiler</code>, <code>frontend_contracts</code>, <code>artifact</code>, and <code>change_safety</code> modes over captured generations without mutating sealed baselines, with SHA-256 <code>check_path</code> freshness guards.</p>
+          </div>
+          <div class="bg-canvas/70 border border-white/[0.06] rounded-xl p-4 space-y-1.5">
+            <div class="font-mono font-bold text-emerald-400">SQLite Route Binding (<code>sajimora catalog</code>)</div>
+            <p class="text-slate-400 leading-relaxed">Auto-discovers backend &amp; frontend roots, persists sealed envelopes to <code>.sajimora/contracts.db</code>, resolves client-to-endpoint bindings via SQL, and skips re-extraction via Git-worktree cache keys.</p>
+          </div>
+          <div class="bg-canvas/70 border border-white/[0.06] rounded-xl p-4 space-y-1.5">
+            <div class="font-mono font-bold text-indigo-400">Fail-Closed Evidence Classification</div>
+            <p class="text-slate-400 leading-relaxed">Explicitly distinguishes <code>syntax_observation</code>, <code>candidate_*</code>, and <code>unresolved</code> navigation hints from verified <code>contract-core</code> and <code>source-index</code> proofs so agents never confuse heuristics with guarantees.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Section: MCP Terminal + Value Pitch + Audited Benchmark Card -->
@@ -554,9 +581,12 @@
             </div>
           </div>
 
-          <div class="pt-3 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 space-y-1">
+          <div class="pt-3 border-t border-white/[0.06] text-[10px] font-mono text-slate-400 space-y-1.5">
             <div class="text-slate-500 uppercase tracking-wider text-[9px] font-semibold">Gemini 2.5 Flash Baseline</div>
-            <div>Zero Unsound Approvals: 0 breaking mutations labeled PRESERVED across 15 tasks &amp; 200 vectors.</div>
+            <div>0 unsound approvals across 15 ThingsBoard tasks &amp; 200 vectors.</div>
+            <div class="pt-2 border-t border-white/[0.06] text-cyan-300">
+              Latest v0.2.0-beta.1: 858 self-indexed files (8 languages), 78/78 Brain tests, 8/8 observed-delta tests, &amp; multi-repo corpus coverage.
+            </div>
           </div>
         </div>
       </div>
@@ -638,22 +668,22 @@
         this.cursorEl = null;
 
         this.script = [
-          { type: 'type', prompt: '$ ', text: 'npx sajimora-mcp', speed: 45 },
+          { type: 'type', prompt: '$ ', text: 'sajimora catalog --repo .', speed: 45 },
           { type: 'pause', ms: 300 },
-          { type: 'line', html: '<span class="text-slate-500">[mcp]</span> registered tools: <span class="text-cyan-400 font-semibold">sajimora_verify</span>, <span class="text-cyan-400 font-semibold">sajimora_what_if</span>, <span class="text-cyan-400 font-semibold">sajimora_heal</span>' },
-          { type: 'line', html: '<span class="text-emerald-400 font-semibold">✔ [ast]</span> indexed <span class="text-white font-bold">1,480</span> ThingsBoard files in <span class="text-white font-bold">1.42s</span> (0 remote calls, 346MB RSS)' },
+          { type: 'line', html: '<span class="text-slate-500">[catalog]</span> discovered backend + frontend roots &rarr; <span class="text-cyan-400 font-semibold">.sajimora/contracts.db</span>' },
+          { type: 'line', html: '<span class="text-emerald-400 font-semibold">✔ [brain]</span> merkle-treap snapshot across <span class="text-white font-bold">858</span> files (8 languages, offline WAL)' },
           { type: 'pause', ms: 500 },
-          { type: 'type', prompt: '> ', promptColor: 'text-slate-500', text: 'agent.call_tool("sajimora_what_if", patch="diff.patch")', textColor: 'text-cyan-300', speed: 32 },
+          { type: 'type', prompt: '> ', promptColor: 'text-slate-500', text: 'sjm(view="brain", indexMode="check_path", mode="semantic")', textColor: 'text-cyan-300', speed: 30 },
           { type: 'pause', ms: 400 },
-          { type: 'temp_line', html: '<span class="text-amber-400">⠋</span> <span class="text-slate-400">evaluating AST wire closure across 48,290 endpoints... (412ms)</span>' },
+          { type: 'temp_line', html: '<span class="text-amber-400">⠋</span> <span class="text-slate-400">verifying SHA-256 capture &amp; running sajimora_what_if...</span>' },
           { type: 'pause', ms: 450 },
-          { type: 'replace_temp', html: '<span class="text-emerald-400 font-bold">✔ MCP VERDICT: PRESERVED</span> <span class="text-slate-400 text-[11px]">(0 breaking contract mutations, 302 tokens)</span>' },
+          { type: 'replace_temp', html: '<span class="text-emerald-400 font-bold">✔ MCP VERDICT: PRESERVED</span> <span class="text-slate-400 text-[11px]">(0 breaking mutations, bounded &le;16 KiB response)</span>' },
           { type: 'line', html: '<span class="text-slate-500 pl-3">↳ AST evidence: DeviceDto.java:42-49 ➔ controller.ts:18-22 intact</span>' },
           { type: 'pause', ms: 600 },
-          { type: 'type', prompt: '$ ', text: 'sajimora dashboard --port 8080', speed: 40 },
+          { type: 'type', prompt: '$ ', text: 'sjm check', speed: 40 },
           { type: 'pause', ms: 300 },
-          { type: 'line', html: '<span class="text-cyan-400 font-semibold">✔</span> serving local verification dashboard on <span class="text-cyan-300 underline font-semibold">http://localhost:8080</span>' },
-          { type: 'line', html: '<span class="text-slate-600 pl-3">↳ Press Ctrl+C to terminate daemon. Status: READY</span>' },
+          { type: 'line', html: '<span class="text-cyan-400 font-semibold">✔</span> verified working tree against sealed baseline (0 remote calls)' },
+          { type: 'line', html: '<span class="text-slate-600 pl-3">↳ Ready for Cursor / Claude Code / Antigravity MCP stdio</span>' },
           { type: 'pause', ms: 5000 }
         ];
       }
@@ -816,7 +846,7 @@
     let heroTerminal = null;
 
     function copyTerminalText() {
-      const sample = `$ npx sajimora-mcp\n[mcp] registered tools: sajimora_verify, sajimora_what_if, sajimora_heal\n[ast] indexed 1,480 ThingsBoard files in 1.42s\n> agent.call_tool("sajimora_what_if", patch="diff.patch")\n✔ VERDICT: PRESERVED (0 breaking contract mutations, 302 tokens)\n$ sajimora dashboard --port 8080`;
+      const sample = `$ sajimora catalog --repo .\n[catalog] discovered backend + frontend roots -> .sajimora/contracts.db\n[brain] merkle-treap snapshot across 858 files (8 languages, offline WAL)\n> sjm(view="brain", indexMode="check_path", mode="semantic")\n✔ MCP VERDICT: PRESERVED (0 breaking mutations, <=16 KiB response)\n$ sjm check`;
       navigator.clipboard.writeText(sample).then(() => {
         const text = document.getElementById('arch-copy-text');
         if (text) {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sajimora™ — 15-Task Live Agent Benchmark & Verification Suite</title>
-  <meta name="description" content="Empirical 15-task autonomous agent benchmark comparing Sajimora MCP against Ripgrep using Gemini 2.5 Flash on ThingsBoard (~1.5M LOC). 70.7% token reduction, 2.2x speedup, zero hallucinations.">
+  <title>Sajimora™ v0.2.0-beta.1 — Agent, Multi-Language &amp; Brain Benchmarks</title>
+  <meta name="description" content="Empirical benchmarks for Sajimora v0.2.0-beta.1: 15-task ThingsBoard agent suite (-70.7% tokens, 2.2x faster), 9-language source capture, Polar FastAPI/TypeScript cross-layer evaluation, and Repository Brain search telemetry.">
 
   <!-- Tailwind CSS CDN (Zero Node dependency) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -85,17 +85,17 @@
 
   <!-- Top Navigation -->
   <header class="border-b border-white/[0.06] sticky top-0 z-50 backdrop-blur-xl bg-canvas/80">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-6">
-        <a href="index.html" class="flex items-center space-x-3 group">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-6 min-w-0">
+        <a href="index.html" class="flex items-center space-x-3 group shrink-0">
           <img src="sajimora_icon.png" alt="Sajimora Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform object-contain">
           <div class="flex items-center space-x-2">
             <span class="font-extrabold text-xl tracking-tight text-white">Sajimora&trade;</span>
-            <span class="text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-semibold">Benchmark Explorer</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">Benchmark Explorer</span>
           </div>
         </a>
 
-        <nav class="hidden md:flex items-center space-x-6 text-xs font-mono text-slate-400">
+        <nav class="hidden lg:flex items-center space-x-5 text-xs font-mono text-slate-400 whitespace-nowrap">
           <a href="index.html" class="hover:text-white transition flex items-center space-x-1">
             <span>← Back to Overview</span>
           </a>
@@ -111,11 +111,14 @@
           <a href="#roi" class="hover:text-emerald-400 transition text-emerald-300 font-bold flex items-center space-x-1">
             <span>💰</span><span>AI Token & Cost ROI</span>
           </a>
+          <a href="#multi-language" class="hover:text-white transition text-cyan-300 font-bold flex items-center space-x-1">
+            <span>🌐</span><span>8-Language &amp; Brain</span>
+          </a>
         </nav>
       </div>
 
-      <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-400">
+      <div class="flex items-center space-x-3 shrink-0">
+        <span class="hidden xl:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-400 whitespace-nowrap">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Zero-Node Static Engine</span>
         </span>
@@ -342,13 +345,16 @@
             All Tasks (15)
           </button>
           <button onclick="filterBenchmarkTasks('api_tracing')" id="bm-tab-api_tracing" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
-            Direct API Tracing (7)
+            Direct API Tracing (8)
           </button>
           <button onclick="filterBenchmarkTasks('hard')" id="bm-tab-hard" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
-            Hard Multi-Step (5)
+            Hard Multi-Step (4)
           </button>
           <button onclick="filterBenchmarkTasks('non_api')" id="bm-tab-non_api" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
             Non-API Tasks (2)
+          </button>
+          <button onclick="filterBenchmarkTasks('debugging')" id="bm-tab-debugging" class="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white bg-canvas border border-white/[0.08] transition">
+            Debug (1)
           </button>
         </div>
 
@@ -586,7 +592,7 @@
         <div id="sim-remedy-box" class="mt-4 pt-4 border-t border-white/[0.08] flex items-center justify-between">
           <div class="text-xs font-mono">
             <span class="text-slate-400">Recommended Remediation:</span>
-            <span id="sim-remedy-text" class="text-indigo-300 block font-semibold">Run <code>sajimora heal</code> to auto-insert Jackson alias</span>
+            <span id="sim-remedy-text" class="text-indigo-300 block font-semibold">Run <code>sjm fix --apply</code> to insert Jackson alias</span>
           </div>
           <button onclick="autoApplyFix()" id="sim-fix-btn" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-mono text-white transition">
             Apply Fix
@@ -750,13 +756,13 @@
         <div class="bg-canvas border border-emerald-500/20 p-4 rounded-xl">
           <span class="text-slate-400 text-xs font-mono block mb-1">Monthly Context Savings</span>
           <span id="roi-monthly-dollars" class="text-2xl font-extrabold text-emerald-400 font-mono">$2,933 / mo</span>
-          <span class="text-[11px] text-emerald-400/80 block mt-1">Direct savings on LLM API bill ($3.00/M)</span>
+          <span id="roi-monthly-note" class="text-[11px] text-emerald-400/80 block mt-1">Direct savings on LLM API bill ($3.00/M)</span>
         </div>
 
         <div class="bg-canvas border border-cyan-500/20 p-4 rounded-xl">
           <span class="text-slate-400 text-xs font-mono block mb-1">Annualized Projected Savings</span>
           <span id="roi-annual-dollars" class="text-2xl font-extrabold text-cyan-400 font-mono">$35,200 / yr</span>
-          <span class="text-[11px] text-cyan-400/80 block mt-1">Illustrative model (1,000 queries/day @ $3.00/M)</span>
+          <span id="roi-annual-note" class="text-[11px] text-cyan-400/80 block mt-1">Illustrative model (1,000 queries/day @ $3.00/M)</span>
         </div>
 
       </div>
@@ -1098,7 +1104,129 @@
     </div>
   </section>
 
+  <!-- Multi-Language Corpus, Polar Cross-Layer & Repository Brain Telemetry (#multi-language) -->
+  <section id="multi-language" class="pb-24 px-6 max-w-6xl mx-auto space-y-10">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="inline-flex items-center space-x-2 bg-cyan-950/60 border border-cyan-500/30 rounded-full px-3.5 py-1 mb-3 text-xs font-mono text-cyan-300">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span>Latest v0.2.0-beta.1 Telemetry &bull; Dec 2026</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Multi-Language Capture, Polar Cross-Layer &amp; Brain Benchmarks</h2>
+      <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+        Recorded measurements from the latest repository benchmarks (<code>benchmarks/</code>) and workspace verification runs, preserving explicit <code>INCOMPLETE</code> and unresolved boundaries.
+      </p>
+    </div>
+
+    <!-- Summary Cards: Polar + Brain + Workspace Verification -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 uppercase">Polar Corpus (3dca712)</span>
+          <span class="text-xs font-mono text-slate-400">FastAPI + Next.js</span>
+        </div>
+        <h3 class="text-base font-bold text-white">Cross-Layer Impact &amp; Blocker Reduction</h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 font-mono leading-relaxed">
+          <li>&bull; <strong>5,870</strong> Polar files refreshed in Brain (32 MiB stack)</li>
+          <li>&bull; <strong>319</strong> frontend contracts (<code>281</code> untyped calls flagged unresolved)</li>
+          <li>&bull; Backend duplicate-field blockers: <span class="text-emerald-400 font-bold">69 &rarr; 0</span> (<span class="text-cyan-300">185 &rarr; 90</span> total)</li>
+          <li>&bull; What-if traced <code>/v1/agent/claim/{link_token}</code> &amp; <code>/preview</code> to <code>agents.ts:23</code> &amp; <code>:10</code></li>
+        </ul>
+        <div class="pt-2 border-t border-white/[0.06] text-[11px] font-mono text-slate-400">
+          Wrong-method POST control returned <code>UNVERIFIED_INCOMPLETE_CONSUMERS</code>.
+        </div>
+      </div>
+
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 uppercase">Brain Parallel Search</span>
+          <span class="text-xs font-mono text-slate-400">699 Admitted Files</span>
+        </div>
+        <h3 class="text-base font-bold text-white">Literal Search Latency vs. JSON Overhead</h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 font-mono leading-relaxed">
+          <li>&bull; Sequential Brain: <strong>0.976s</strong></li>
+          <li>&bull; Parallel Brain (up to 8 workers): <span class="text-emerald-400 font-bold">0.379s</span> median</li>
+          <li>&bull; Batched Ripgrep (9 batches): <strong>0.253s</strong> median</li>
+          <li>&bull; Output size: Brain <strong>214</strong> vs Ripgrep <strong>24</strong> <code>o200k_base</code> tokens</li>
+        </ul>
+        <div class="pt-2 border-t border-white/[0.06] text-[11px] font-mono text-slate-400">
+          Uncontrolled OS cache; Brain output includes SHA-256 &amp; freshness provenance.
+        </div>
+      </div>
+
+      <div class="bg-card border border-white/[0.08] p-5 rounded-2xl glow-card space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 uppercase">Workspace v0.2.0-beta.1</span>
+          <span class="text-xs font-mono text-slate-400">2026-12-02</span>
+        </div>
+        <h3 class="text-base font-bold text-white">Self-Indexed Checkout &amp; Test Verification</h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 font-mono leading-relaxed">
+          <li>&bull; <strong>858</strong> files indexed across <strong>8</strong> parsed languages + <code>272</code> config/doc files</li>
+          <li>&bull; <strong>56,302</strong> candidate relation edges in canonical Merkle treap</li>
+          <li>&bull; <code>sajimora-brain</code> unit suite: <span class="text-emerald-400 font-bold">78 / 78 passed</span></li>
+          <li>&bull; <code>contract-core</code>: <strong>148</strong> tests + <strong>8/8</strong> <code>observed_delta</code> passed (<code>golden_corpus_oracle</code> 99/100)</li>
+        </ul>
+        <div class="pt-2 border-t border-white/[0.06] text-[11px] font-mono text-slate-400">
+          Unified root Cargo workspace (<code>Cargo.toml</code> + 1 <code>Cargo.lock</code>).
+        </div>
+      </div>
+    </div>
+
+    <!-- 9-Language Discovery & Source Capture Table -->
+    <div class="bg-card border border-white/[0.08] rounded-2xl glow-card overflow-hidden">
+      <div class="p-5 border-b border-white/[0.08] bg-[#0A0E18] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white font-mono">9-Language Discovery &amp; Experimental Source-Capture Benchmark</h3>
+          <p class="text-xs text-slate-400 mt-1">Three fresh processes per repository (uncontrolled cache; <code>index-source</code> experimental syntax capture, not verified semantic completeness).</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-amber-300 shrink-0">
+          Explicitly INCOMPLETE Scope
+        </span>
+      </div>
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead>
+            <tr class="bg-white/[0.02] border-b border-white/[0.06] text-slate-400">
+              <th class="py-3 px-4 font-semibold">Language</th>
+              <th class="py-3 px-4 font-semibold">Repository</th>
+              <th class="py-3 px-4 font-semibold text-right">Source Files</th>
+              <th class="py-3 px-4 font-semibold text-right">Discovery Median</th>
+              <th class="py-3 px-4 font-semibold text-right">Capture Median</th>
+              <th class="py-3 px-4 font-semibold text-right">Captured / Discovered</th>
+              <th class="py-3 px-4 font-semibold text-center">State</th>
+              <th class="py-3 px-4 font-semibold text-center">Root Check</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/[0.04] text-slate-300">
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">Java</td><td class="py-2.5 px-4">8enet/AppOpsX</td><td class="py-2.5 px-4 text-right">103</td><td class="py-2.5 px-4 text-right">70 ms</td><td class="py-2.5 px-4 text-right">0.95s</td><td class="py-2.5 px-4 text-right">206 / 244</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-slate-400">unreviewed</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">Kotlin</td><td class="py-2.5 px-4">flixclusiveorg/Flixclusive</td><td class="py-2.5 px-4 text-right">1,003</td><td class="py-2.5 px-4 text-right">420 ms</td><td class="py-2.5 px-4 text-right">0.95s</td><td class="py-2.5 px-4 text-right">190 / 1,302</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-slate-400">unreviewed</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">JavaScript</td><td class="py-2.5 px-4">ganeshrvel/openmtp</td><td class="py-2.5 px-4 text-right">226</td><td class="py-2.5 px-4 text-right">222 ms</td><td class="py-2.5 px-4 text-right">0.95s</td><td class="py-2.5 px-4 text-right">231 / 449</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-emerald-400">matched</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">TypeScript</td><td class="py-2.5 px-4">4gray/iptvnator</td><td class="py-2.5 px-4 text-right">4,589</td><td class="py-2.5 px-4 text-right">2,213 ms</td><td class="py-2.5 px-4 text-right">11.75s</td><td class="py-2.5 px-4 text-right">5,043 / 6,614</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-emerald-400">matched</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">Python</td><td class="py-2.5 px-4">StarTrail-org/LEANN</td><td class="py-2.5 px-4 text-right">223</td><td class="py-2.5 px-4 text-right">208 ms</td><td class="py-2.5 px-4 text-right">0.72s</td><td class="py-2.5 px-4 text-right">23 / 355</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-slate-400">unreviewed</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">Go</td><td class="py-2.5 px-4">projectdiscovery/nuclei</td><td class="py-2.5 px-4 text-right">1,085</td><td class="py-2.5 px-4 text-right">533 ms</td><td class="py-2.5 px-4 text-right">1.17s</td><td class="py-2.5 px-4 text-right">371 / 1,618</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-slate-400">unreviewed</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">C#</td><td class="py-2.5 px-4">kgrzybek/modular-monolith-with-ddd</td><td class="py-2.5 px-4 text-right">1,056</td><td class="py-2.5 px-4 text-right">437 ms</td><td class="py-2.5 px-4 text-right">0.72s</td><td class="py-2.5 px-4 text-right">12 / 1,321</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-emerald-400">matched</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">Rust</td><td class="py-2.5 px-4">openBitFun/OpenBitFun</td><td class="py-2.5 px-4 text-right">2,452</td><td class="py-2.5 px-4 text-right">3,463 ms</td><td class="py-2.5 px-4 text-right">13.58s</td><td class="py-2.5 px-4 text-right">5,226 / 9,595</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-slate-400">unreviewed</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="py-2.5 px-4 text-white font-bold">PHP</td><td class="py-2.5 px-4">wallabag/wallabag</td><td class="py-2.5 px-4 text-right">470</td><td class="py-2.5 px-4 text-right">280 ms</td><td class="py-2.5 px-4 text-right">1.08s</td><td class="py-2.5 px-4 text-right">244 / 1,087</td><td class="py-2.5 px-4 text-center text-amber-300">INCOMPLETE</td><td class="py-2.5 px-4 text-center text-emerald-400">matched</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
+  <footer class="border-t border-white/[0.06] py-10 px-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px]">
+      <div class="flex items-center space-x-3 text-slate-400 font-sans">
+        <img src="sajimora_icon.png" alt="Sajimora" class="w-5 h-5 rounded object-contain">
+        <span>&copy; 2026 The Sajimora&trade; Project &bull; Updated 2026-12-02 (v0.2.0-beta.1)</span>
+      </div>
+      <div class="flex items-center space-x-6 text-slate-400">
+        <a href="index.html" class="hover:text-white transition">Overview</a>
+        <a href="whitepaper.html" class="hover:text-white transition">Whitepaper</a>
+        <a href="https://github.com/sajimoraofficial/Sajimora" target="_blank" class="hover:text-white transition">GitHub</a>
+        <a href="mailto:admin@sajimora.com" class="hover:text-white transition">Contact</a>
+      </div>
+    </div>
+  </footer>
   
   <!-- Benchmark Task Modal -->
   <div id="bm-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -1199,7 +1327,7 @@
             <div>• <b>Verdict Authority:</b> INCOMPATIBLE_CONSUMER (Field dropped on wire)</div>
           </div>
         `;
-        remedyText.textContent = "Run 'sajimora heal' to auto-annotate @JsonProperty(\"lowStock\")";
+        remedyText.textContent = "Run 'sjm fix --apply' to insert @JsonProperty(\"lowStock\")";
         fixBtn.classList.remove('hidden');
       } else if (mutType === 'alias') {
         verdictPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
@@ -1283,6 +1411,10 @@
       document.getElementById('roi-tokens-saved').textContent = tokenText;
       document.getElementById('roi-monthly-dollars').textContent = '$' + Math.round(monthlyDollarsSaved).toLocaleString() + ' / mo';
       document.getElementById('roi-annual-dollars').textContent = '$' + Math.round(annualDollarsSaved).toLocaleString() + ' / yr';
+      const monthlyNote = document.getElementById('roi-monthly-note');
+      const annualNote = document.getElementById('roi-annual-note');
+      if (monthlyNote) monthlyNote.textContent = `Direct savings on LLM API bill ($${pricePerMillion.toFixed(2)}/M)`;
+      if (annualNote) annualNote.textContent = `Illustrative model (${queriesPerDay.toLocaleString()} queries/day @ $${pricePerMillion.toFixed(2)}/M)`;
     }
 
     function setMcpTab(tab) {
@@ -1658,7 +1790,7 @@
 
     function filterBenchmarkTasks(category) {
       currentBmFilter = category;
-      ['all', 'api_tracing', 'hard', 'non_api'].forEach(c => {
+      ['all', 'api_tracing', 'hard', 'non_api', 'debugging'].forEach(c => {
         const btn = document.getElementById('bm-tab-' + c);
         if (!btn) return;
         if (c === category) {
