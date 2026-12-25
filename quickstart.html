@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sajimora setup guide</title><link rel="icon" href="favicon.ico">
+<style>
+:root{color-scheme:dark}body{margin:0;background:#080d18;color:#dce7f4;font:16px/1.65 system-ui,sans-serif}main{max-width:840px;margin:auto;padding:30px 20px 64px}a{color:#67e8f9}h1{font-size:2.4rem;line-height:1.15}h2{margin-top:2.2rem;color:#f8fafc}h3{color:#e2e8f0}pre{background:#050811;border:1px solid #263449;padding:16px;border-radius:8px;overflow:auto;font-size:14px}code{font-family:ui-monospace,monospace}.notice{border:1px solid #a67b38;background:#221c13;padding:14px;border-radius:8px;color:#fde3a7}.small{font-size:.92rem;color:#aab9cb}.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px}.brand a{text-decoration:none;font-weight:700;color:#eaf2fa}button{color:#eaf2fa;background:#183141;border:1px solid #3b6576;padding:8px 12px;border-radius:6px;cursor:pointer}
+</style></head><body><main>
+<div class="brand"><img src="logo.svg" alt=""><a href="index.html">Sajimora</a></div>
+<h1>Get started with Sajimora</h1>
+<p class="notice"><strong>Release status:</strong> v0.2.0-beta.1 is the historical published preview. The next unified CLI/MCP beta is not yet released. The preview uses two separate executables and requires a contract baseline for queries. Do not expect the newer Brain features described on the product page in this build.</p>
+<h2>1. Install the published preview</h2>
+<p>Use the pinned archive for your OS. The scripts verify its SHA-256 against the published checksum before extraction. They install into a versioned user directory; no administrator privileges, npm, shell profile changes or repository changes.</p>
+<h3>Linux x64 or macOS (Intel / Apple Silicon)</h3>
+<pre><code>i=$(mktemp) &amp;&amp; curl -fsSL https://sajimora.com/install.sh -o "$i" &amp;&amp; sh "$i"
+export PATH="$HOME/.local/share/sajimora/releases/v0.2.0-beta.1:$PATH"
+sajimora --version
+sajimora-mcp --version</code></pre>
+<p><a href="install.sh">Inspect the shell installer</a>.</p>
+<h3>Windows x64 (PowerShell)</h3>
+<pre><code>$installer = Join-Path $env:TEMP 'sajimora-preview-install.ps1'
+Invoke-WebRequest https://sajimora.com/install.ps1 -OutFile $installer
+&amp; $installer
+$env:Path = "$env:LOCALAPPDATA\Programs\Sajimora\releases\v0.2.0-beta.1;$env:Path"
+sajimora --version
+sajimora-mcp --version</code></pre>
+<p><a href="install.ps1">Inspect the PowerShell installer</a>. If your organization restricts script execution, use the manual archive instead; do not disable its policy.</p>
+<p><a href="https://github.com/sajimoraofficial/Sajimora/releases/tag/v0.2.0-beta.1">Manual downloads and SHA-256 files</a>. Linux ARM and Windows ARM are not included in this preview.</p>
+<h2>2. Try the published preview on a disposable repository</h2>
+<p>For a familiar, clean Spring Boot + TypeScript repository, preview setup before applying. The historical release writes contract artifacts and may change package scripts and ignore files on apply. It has no general no-baseline navigation mode.</p>
+<pre><code>sajimora init --dry-run --hook-mode skip
+sajimora init --apply --hook-mode skip
+sajimora query --stats --json
+sajimora query --route /api/items --json</code></pre>
+<p>Use an actual route in your project. Check the detected roots and output. No strict CI enforcement for this preview.</p>
+<h2>3. Connect your coding agent</h2>
+<p>For this historical preview, the MCP executable is <code>sajimora-mcp</code>, not <code>sajimora mcp</code>. Use its absolute path if the editor cannot see your terminal PATH. Replace the example repository path with your own.</p>
+<h3>Codex</h3><pre><code>codex mcp add sajimora -- sajimora-mcp --allowed-root "/absolute/path/to/repo"</code></pre>
+<h3>Claude Code</h3><pre><code>claude mcp add --transport stdio --scope local sajimora -- sajimora-mcp --allowed-root "/absolute/path/to/repo"</code></pre>
+<h3>Cursor</h3><p>Merge this entry into <code>.cursor/mcp.json</code>; don't replace other server entries.</p>
+<pre><code>{
+  "mcpServers": {
+    "sajimora": {
+      "command": "sajimora-mcp",
+      "args": ["--allowed-root", "/absolute/path/to/repo"]
+    }
+  }
+}</code></pre>
+<p>Restart the editor. Ask the agent to use the <code>sajimora_query</code> tool to find callers of a real route. If opening an already configured repository requires a trusted-local policy, enable it only after understanding your repository's trust requirements.</p>
+<h2>Next unified beta: planned onboarding</h2>
+<p>After that release is qualified and published, its setup will start with a navigation-only MCP mode and a source-backed answer without contract initialization. Contract verification and CI setup will remain separate, explicit steps. Do not run future commands against the older preview.</p>
+<p class="small">The setup paths above use the documented client interfaces: <a href="https://developers.openai.com/codex/mcp/">Codex</a>, <a href="https://code.claude.com/docs/en/mcp">Claude Code</a>, <a href="https://cursor.com/guides/coding-agent-mcp">Cursor</a>.</p>
+<p><a href="index.html">Back to Sajimora</a></p>
+</main></body></html>
