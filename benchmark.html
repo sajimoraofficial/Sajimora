@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sajimora™ v0.2.0-beta.1 — Agent, Multi-Language &amp; Brain Benchmarks</title>
-  <meta name="description" content="Empirical benchmarks for Sajimora v0.2.0-beta.1: 15-task ThingsBoard agent suite (-70.7% tokens, 2.2x faster), 9-language source capture, Polar FastAPI/TypeScript cross-layer evaluation, and Repository Brain search telemetry.">
+  <meta name="description" content="Empirical benchmarks for Sajimora v0.2.0-beta.2: 13-task 3-framework cross-language suite (-79.6% tokens, 2.3x faster across FastAPI, Spring Boot &amp; ASP.NET), plus 15-task ThingsBoard agent suite (-70.7% tokens).">
 
   <!-- Tailwind CSS CDN (Zero Node dependency) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -131,9 +131,80 @@
         Autonomous Agent Codebase Intelligence Benchmark
       </h1>
       <p class="text-base sm:text-lg text-slate-400 max-w-3xl leading-relaxed">
-        Deterministic cross-language static contract verification across production Java Spring Boot and TypeScript/Angular codebases.
-        Evaluated on Google Vertex AI Gemini 2.5 Flash across 15 real developer tasks: 70.7% token reduction, 2.2x speedup, and zero AST hallucinations.
+        Deterministic cross-language static contract verification across FastAPI + React, Spring Boot + Angular, and ASP.NET Core + TypeScript codebases.
+        Evaluated on Google Vertex AI Gemini 2.5 Flash (temperature 0.0, zero hints): <strong>79.6% token reduction</strong>, <strong>2.3&times; speedup</strong>, and <strong>64.6% fewer tool calls</strong> across all 13 tasks.
       </p>
+    </div>
+  </section>
+
+  <!-- Latest 3-Framework Zero-Hint Cross-Language Scorecard -->
+  <section id="cross-language-benchmark" class="pb-12 px-6 max-w-6xl mx-auto">
+    <div class="bg-card border border-emerald-500/30 rounded-2xl glow-card overflow-hidden">
+      <div class="p-6 border-b border-white/[0.08] bg-[#0A0E18] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center space-x-2 text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Latest Dec 2026 &bull; Zero-Hint Cross-Language Benchmark (Gemini 2.5 Flash, temp=0.0)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Sajimora MCP vs Ripgrep Across 3 Full-Stack Frameworks (13/13 Solved)</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-300 font-bold shrink-0">
+          -79.6% Tokens &bull; 2.3&times; Faster
+        </span>
+      </div>
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead>
+            <tr class="bg-white/[0.02] border-b border-white/[0.06] text-slate-400">
+              <th class="py-3 px-4 font-semibold">Stack (Repository)</th>
+              <th class="py-3 px-4 font-semibold text-right">Tasks</th>
+              <th class="py-3 px-4 font-semibold text-right">Calls (rg &rarr; sjm)</th>
+              <th class="py-3 px-4 font-semibold text-right">Tokens (rg &rarr; sjm)</th>
+              <th class="py-3 px-4 font-semibold text-right">Token Savings</th>
+              <th class="py-3 px-4 font-semibold text-right">Time (rg &rarr; sjm)</th>
+              <th class="py-3 px-4 font-semibold text-center">Solved</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/[0.04] text-slate-300">
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3 px-4 text-white font-bold">FastAPI + React (full-stack-fastapi-template)</td>
+              <td class="py-3 px-4 text-right">5</td>
+              <td class="py-3 px-4 text-right">47 &rarr; <span class="text-emerald-400 font-bold">15</span> (-68.1%)</td>
+              <td class="py-3 px-4 text-right">366,078 &rarr; <span class="text-emerald-400 font-bold">32,964</span></td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-bold">-91.0%</td>
+              <td class="py-3 px-4 text-right">178.4s &rarr; <span class="text-cyan-300 font-bold">61.4s</span> (2.9&times;)</td>
+              <td class="py-3 px-4 text-center text-emerald-400">5 / 5</td>
+            </tr>
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3 px-4 text-white font-bold">Spring Boot + Angular (jhipster-sample-app)</td>
+              <td class="py-3 px-4 text-right">5</td>
+              <td class="py-3 px-4 text-right">58 &rarr; <span class="text-emerald-400 font-bold">19</span> (-67.2%)</td>
+              <td class="py-3 px-4 text-right">633,405 &rarr; <span class="text-emerald-400 font-bold">151,440</span></td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-bold">-76.1%</td>
+              <td class="py-3 px-4 text-right">223.6s &rarr; <span class="text-cyan-300 font-bold">103.3s</span> (2.2&times;)</td>
+              <td class="py-3 px-4 text-center text-emerald-400">5 / 5</td>
+            </tr>
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3 px-4 text-white font-bold">ASP.NET Core + TS (CleanArchitecture)</td>
+              <td class="py-3 px-4 text-right">3</td>
+              <td class="py-3 px-4 text-right">22 &rarr; <span class="text-emerald-400 font-bold">11</span> (-50.0%)</td>
+              <td class="py-3 px-4 text-right">87,941 &rarr; <span class="text-emerald-400 font-bold">37,534</span></td>
+              <td class="py-3 px-4 text-right text-emerald-400 font-bold">-57.3%</td>
+              <td class="py-3 px-4 text-right">86.5s &rarr; <span class="text-cyan-300 font-bold">51.5s</span> (1.7&times;)</td>
+              <td class="py-3 px-4 text-center text-emerald-400">3 / 3</td>
+            </tr>
+            <tr class="bg-white/[0.03] font-bold text-white">
+              <td class="py-3 px-4">TOTAL (All 3 Cross-Language Suites)</td>
+              <td class="py-3 px-4 text-right">13</td>
+              <td class="py-3 px-4 text-right">127 &rarr; <span class="text-emerald-400">45</span> (-64.6%)</td>
+              <td class="py-3 px-4 text-right">1,087,424 &rarr; <span class="text-emerald-400">221,938</span></td>
+              <td class="py-3 px-4 text-right text-emerald-400">-79.6%</td>
+              <td class="py-3 px-4 text-right">488.5s &rarr; <span class="text-cyan-300">216.2s</span> (2.3&times;)</td>
+              <td class="py-3 px-4 text-center text-emerald-400">13 / 13</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
